@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Piton Bahçesi</title>
+<meta name="claude:search" content="Çocuklara Python öğreten Türkçe bir oyun. Çocuk gerçek Python kodu yazarak bir yılanı bahçede yürütür, elma toplatır ve yuvasına götürür. 13 konu var: her biri adım adım izlenen kısa bir ders, bir soru ve üç görev. Kolaydan zora 39 görev ve bir serbest çizim bahçesi bulunur. Sarı zemin, yeşil oyun tahtası, mavi yılan. A Python learning game for kids, coding puzzle, similar to Karel the robot or CodeCombat.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd43b,#10263d);--ink:light-dark(#14263a,#fff3c4);--blue:light-dark(#1f5c99,#1b4a7c);--card:light-dark(#fff,#0a1a2b);--line:light-dark(#14263a,#3d6a97);--red:light-dark(#d62839,#e5384a);--g1:light-dark(#8fd16a,#2f7d4a);--g2:light-dark(#82c65d,#297043);--bush:light-dark(#2f8a45,#124a2c);--bush2:light-dark(#48a857,#1c6239);--kw:light-dark(#b3126b,#ff8fc7);--fn:light-dark(#1f5c99,#8cc8ff);--str:light-dark(#1d7a3a,#93e3a5);--num:light-dark(#b34700,#ffbd7a);--com:light-dark(#5d6b7a,#93a5b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:28px;font-weight:800}h2{font-size:clamp(30px,4.4vw,44px);font-weight:800}h3{font-size:24px}
+p{margin:0}
+button{font:800 16px/1.1 Nunito,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;min-height:44px;padding:8px 16px;cursor:pointer;touch-action:manipulation}
+button:hover{filter:brightness(1.06)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:14px 6px}
+header p{font-weight:700;margin-inline-end:auto}
+nav{scrollbar-width:none;display:flex;gap:8px;overflow-x:auto;padding:6px 4px 10px;margin-inline:-4px}
+nav button{flex:none;min-width:46px;padding:8px 12px;border-radius:23px}
+nav button.done{background:var(--blue);color:#fff}
+nav button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#task{display:grid;gap:8px;padding-block:8px 16px}
+#text{font-size:19px;max-width:66ch}
+#play{display:grid;gap:16px;padding-bottom:28px}
+#stage{position:relative;border-radius:22px;overflow:hidden;border:4px solid var(--line);background:var(--g1);line-height:0}
+#stage svg{width:100%;height:auto;display:block}
+#say{position:absolute;line-height:1.25;background:#fff;color:#14263a;font-weight:800;font-size:16px;padding:7px 13px;border-radius:14px;max-width:60%;transform:translate(-50%,-100%);overflow-wrap:anywhere;pointer-events:none}
+#msg{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-weight:700;display:grid;gap:8px;justify-items:start}
+#msg.bad{background:var(--red);border-color:var(--red);color:#fff}#msg.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+#msg small{font:500 14px/1.4 "JetBrains Mono",monospace;opacity:.95;overflow-wrap:anywhere}
+#msg button{background:#ffd43b;color:#14263a;border-color:#ffd43b}
+#log{margin:8px 0 0;padding:10px 16px;border-radius:16px;background:#0a1a2b;color:#fff3c4;font:500 15px/1.5 "JetBrains Mono",monospace;max-height:130px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#ed{border:4px solid var(--line);border-radius:22px;background:var(--card);overflow:auto;height:clamp(230px,34vh,380px)}
+#in{display:grid;min-width:100%;width:max-content;min-height:100%;padding-block:12px;position:relative}
+#in>*{grid-area:1/1;margin:0;font:500 17px/28px "JetBrains Mono",Menlo,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:4;white-space:pre}
+#hl{counter-reset:l;pointer-events:none;padding-bottom:28px}
+#hl div{counter-increment:l;padding:0 20px 0 52px;min-height:28px;position:relative}
+#hl div::before{content:counter(l);position:absolute;left:0;width:38px;text-align:right;color:var(--com)}
+#hl div.on{background:light-dark(#ffe88a,#24507c)}#hl div.err{background:light-dark(#ffc9cf,#74202d)}
+#code{border:0;background:none;color:transparent;caret-color:var(--ink);resize:none;overflow:hidden;padding:0 20px 0 52px;width:100%;height:100%;outline:0;position:relative}
+#ed:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.k{color:var(--kw);font-weight:700}.f{color:var(--fn);font-weight:700}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#chips button{font:700 15px "JetBrains Mono",monospace;padding:6px 12px;border-radius:12px}
+#chips p,#chips hr{flex:1 0 100%;margin:0;border:0;font-weight:700}
+#chips code{font:700 15px/1.5 "JetBrains Mono",monospace;color:var(--fn);background:var(--card);padding:3px 10px;border-radius:8px;user-select:none;-webkit-user-select:none;cursor:default}
+#run{background:var(--red);border-color:var(--red);color:#fff;font-size:20px;padding-inline:30px;min-height:52px;flex:1 1 150px}
+#hint{margin-top:10px;font-weight:700}
+#hint pre,#learn pre{margin:8px 0 0;padding:12px 16px;border-radius:14px;overflow-x:auto;font:500 16px/1.6 "JetBrains Mono",monospace;background:var(--card);color:var(--ink)}
+#learn{background:var(--blue);color:#fff;padding-block:30px 40px}
+#learn .w{display:grid;gap:20px 40px}
+#learn p{margin-top:8px;max-width:62ch}
+#learn dl{margin:8px 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px}
+#learn dt{font:700 15px/1.7 "JetBrains Mono",monospace;color:#ffd43b}#learn dd{margin:0}
+@media(min-width:740px){#play{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}#learn .w{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:480px){#learn dl{grid-template-columns:1fr}#learn dd{margin-bottom:6px}}
+#sub{padding-top:0}#sub button{border-radius:12px}
+#les{display:grid;gap:20px 28px;padding-bottom:32px}
+#lc{border:4px solid var(--line);border-radius:22px;background:var(--card);padding:14px 0;overflow-x:auto;font:500 17px/32px "JetBrains Mono",Menlo,monospace;font-variant-ligatures:none;white-space:pre}
+#lc div{padding:0 20px;min-height:32px;width:max-content;min-width:100%}#lc .on{background:light-dark(#ffe88a,#24507c)}
+#ls{margin-top:12px;font-size:19px;font-weight:700;min-height:3em}#cnt{align-self:center;font-weight:700}
+#fwd{background:var(--red);border-color:var(--red);color:#fff;font-size:18px;padding-inline:26px}
+#lb{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 20px;min-height:84px}
+#lb div{border:3px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);text-align:center}
+#lb b{display:block;background:var(--line);color:light-dark(#fff,#fff);padding:2px 14px;font:700 15px/1.6 "JetBrains Mono",monospace}
+#lb span{display:block;padding:6px 14px;font:700 18px/1.5 "JetBrains Mono",monospace;overflow-wrap:anywhere}#lb .new{background:#ffd43b;color:#14263a}
+#lo{margin:10px 0 0;padding:12px 18px;border-radius:16px;background:#0a1a2b;color:#fff3c4;font:500 17px/1.6 "JetBrains Mono",monospace;min-height:110px;border:3px solid var(--line);white-space:pre-wrap}
+#quiz{background:var(--blue);color:#fff;padding-block:30px 40px}#quiz .w{display:grid;gap:20px 40px}
+#quiz pre{margin:12px 0 0;padding:14px 18px;border-radius:14px;overflow-x:auto;font:500 17px/1.6 "JetBrains Mono",monospace;background:var(--card);color:var(--ink)}
+#qa{font:800 24px/1.2 "Baloo 2",sans-serif}#qr{margin:12px 0;font-weight:700;min-height:3em}#qo .good{background:#ffd43b;color:#14263a;opacity:1}#qo .bad{background:var(--red);color:#fff}
+#gorev{background:#ffd43b;border-color:#ffd43b;color:#14263a;font-size:18px;min-height:50px;padding-inline:26px}
+@media(min-width:740px){#nav{flex-wrap:wrap}#les{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}#quiz .w{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="w">
+<header><h1>Piton Bahçesi</h1><p id="prog"></p><button id="snd" aria-pressed="true">Ses açık</button><button id="spd" aria-pressed="false">Hız: normal</button></header>
+<nav id="nav" aria-label="Konular"></nav><nav id="sub" aria-label="Bu konunun dersi ve görevleri"></nav>
+<section id="task"><h2 id="name"></h2><p id="text"></p></section>
+<main id="play">
+<div><div id="stage"><svg id="svg" viewBox="0 0 800 500" role="img" aria-label="Oyun bahçesi"></svg><div id="say" hidden></div></div>
+<div id="msg" role="status">Oyun yükleniyor…</div><pre id="log" hidden></pre></div>
+<div><div id="ed"><div id="in"><pre id="hl" aria-hidden="true"></pre><textarea id="code" aria-label="Python kodun" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div></div>
+<div class="row" id="chips" aria-label="Komutlar ve girinti düğmeleri"></div>
+<div class="row"><button id="run" disabled>Çalıştır</button><button id="help">İpucu</button><button id="reset">Baştan başla</button></div>
+<div id="hint" hidden></div></div>
+</main>
+<section id="les" hidden><div><div id="lc"></div><p id="ls" role="status"></p><div class="row"><button id="back">Geri</button><button id="fwd">Başlat</button><span id="cnt"></span></div></div>
+<div><h3>Kutular</h3><div id="lb"></div><h3>Ekran</h3><pre id="lo"></pre></div></section></div>
+<section id="quiz" hidden><div class="w"><div><h3>Sıra sende</h3><pre id="qc"></pre></div><div><p id="qa"></p><div class="row" id="qo"></div><p id="qr" role="status"></p><button id="gorev">Göreve geç</button></div></div></section>
+<section id="learn"><div class="w"><div><h3 id="lt"></h3><p id="lp"></p><pre id="lx"></pre></div>
+<div><h3>Pitonun komutları</h3><dl id="cmds"></dl></div></div></section>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const F='for i in range(3):\n    ';
+/* Harita: . çim, # çalı, S yılan (sağa bakar), A elma, ? belki elma, Y yuva, T kaplumbağa.
+   need: kodda aranan yapı ve yoksa verilecek öğüt. */
+const T=[
+{id:'ilk',n:'İlk adım',t:'Piton yuvasına gitmek istiyor. Ona kaç adım atacağını sen söyle.',m:['..#...#.','#.......','.S..Y..#','.....#..','..#.....'],
+ c:'ilerle()\n',chips:['ilerle()'],lt:'Komut nedir?',lp:'Komut, bilgisayara verdiğin tek bir emirdir. Python komutları yukarıdan aşağıya, sırayla yapar. Sondaki parantezler “şimdi yap” demektir.',lx:'ilerle()\nilerle()',
+ h:'Yuva 3 kare ileride. Her ilerle() tek bir kare gider.',a:'ilerle()\nilerle()\nilerle()'},
+{id:'donus',n:'Dönüş zamanı',t:'Yuva bu kez yukarıda. Önce ilerle, sonra dön, sonra yine ilerle.',m:['...#....','....Y..#','..#.....','.S......','#....#..'],
+ c:'ilerle()\nilerle()\n',chips:['ilerle()','sola_don()','saga_don()'],lt:'Sıra önemlidir',lp:'Aynı komutlar farklı sırada farklı sonuç verir. Dönmek yer değiştirmez, piton yalnızca yönünü değiştirir. Sol ve sağ, pitonun baktığı yöne göredir.',lx:'ilerle()\nsola_don()\nilerle()',
+ h:'3 adım at, sola dön, 2 adım daha at.',a:'ilerle()\nilerle()\nilerle()\nsola_don()\nilerle()\nilerle()'},
+{id:'elma',n:'Karnım aç',t:'Elmanın üstüne gelince ye() komutunu ver, sonra yuvaya git. Piton yedikçe uzar!',m:['..#.....','......#.','.S.A....','#....#..','...Y....'],
+ c:'ilerle()\n',chips:['ilerle()','ye()','sola_don()','saga_don()'],lt:'Doğru yerde doğru komut',lp:'ye() ancak piton elmanın üstündeyken işe yarar. Bilgisayar tahmin yürütmez, tam olarak yazdığını yapar.',lx:'ilerle()\nye()',
+ h:'2 adım at, ye, sağa dön, 2 adım daha at.',a:'ilerle()\nilerle()\nye()\nsaga_don()\nilerle()\nilerle()'},
+{id:'sayi',n:'Uzun yol',t:'Yol uzun ama kodun kısa olabilir. Parantezin içine adım sayısını yaz.',m:['...#....','.S....A.','..##....','.#......','...##.Y.'],
+ c:'ilerle(2)\n',chips:['ilerle(2)','ye()','saga_don()'],need:[/ilerle\(\s*\d/,'Vardın! Şimdi parantezin içine sayı yazarak dene: ilerle(5)'],lt:'Parantezin içindeki bilgi',lp:'Bir komuta fazladan bilgi verebilirsin. ilerle(4), dört kez ilerle() yazmakla aynıdır. Bu bilgiye “parametre” denir.',lx:'ilerle(4)',
+ h:'Elma 5 kare ileride, yuva da elmanın 3 kare altında.',a:'ilerle(5)\nye()\nsaga_don()\nilerle(3)'},
+{id:'merhaba',n:'Merhaba de',t:'Kaplumbağanın yanına git ve ona Merhaba de.',m:['.#......','......#.','..#.....','.S...T..','#.....#.'],hi:1,
+ c:'ilerle(1)\nprint("Selam")\n',chips:['ilerle(2)','print("Merhaba")'],lt:'print ile konuşmak',lp:'print, parantezin içindekini ekrana yazar. Yazılar tırnak içinde durur. Böyle yazılara Python’da “string” denir.',lx:'print("Bugün hava güzel")\nprint(2 + 3)',
+ h:'3 adım atınca kaplumbağanın yanındasın. Sonra print("Merhaba") yaz.',a:'ilerle(3)\nprint("Merhaba")'},
+{id:'degisken',n:'Sayıyı sakla',t:'Üç kez aynı uzunlukta yürüyeceksin. Sayıyı adim adlı kutuda sakla ve her seferinde onu kullan.',m:['.S......','##..#...','..#...#.','.#..#...','.Y......'],
+ c:'adim = 2\nilerle(adim)\nsaga_don()\n',chips:['adim = 4','ilerle(adim)','saga_don()'],need:[/ilerle\(\s*[A-Za-z_]/,'Vardın! Şimdi sayıyı bir değişkende sakla ve ilerle(adim) yaz.'],lt:'Değişken bir kutudur',lp:'Değişken, üstünde adı yazan bir kutu gibidir. = işareti sağdaki değeri kutuya koyar. Kutudaki sayıyı değiştirirsen onu kullanan her satır değişir.',lx:'yas = 9\nprint(yas)\nprint(yas + 1)',
+ h:'Bütün kenarlar 4 kare. İlk satırı adim = 4 yap, üç kez ilerle(adim) yaz.',a:'adim = 4\nilerle(adim)\nsaga_don()\nilerle(adim)\nsaga_don()\nilerle(adim)'},
+{id:'dongu',n:'Tekrar tekrar',t:'Yan yana 5 elma var. Aynı satırları 5 kez yazma, for ile tekrar ettir.',m:['..#...#.','#.......','.SAAAAA.','.....#..','.#......'],
+ c:'for i in range(2):\n    ilerle()\n    ye()\n',chips:['for i in range(5):','ilerle()','ye()'],need:[/\bfor\b/,'Hepsini yedin! Şimdi aynı işi for döngüsüyle yap.'],lt:'for döngüsü',lp:'range(3) “üç kez” demektir. Tekrar edilecek satırlar 4 boşluk içeride durur. İki nokta üst üste (:) işaretini unutma.',lx:'for i in range(3):\n    print("Hop!")',
+ h:'range parantezindeki sayı kaç kez tekrar edeceğini söyler.',a:'for i in range(5):\n    ilerle()\n    ye()'},
+{id:'merdiven',n:'Merdiven',t:'Merdiveni tırman. Bir basamak hangi komutlardan oluşuyor? Onu bul, sonra tekrar ettir.',m:['.....Y..','...#...#','..#..#..','.#..#...','.S.#..#.'],
+ c:F+'ilerle()\n    sola_don()\n',chips:['for i in range(4):','ilerle()','sola_don()','saga_don()'],need:[/\bfor\b/,'Tırmandın! Şimdi basamakları for ile tekrar ettir.'],lt:'Deseni bulmak',lp:'Programcılar tekrar eden parçayı arar. Döngünün içine birden çok komut koyabilirsin. Hepsi aynı hizada, 4 boşluk içeride olmalı.',lx:'for i in range(2):\n    ilerle()\n    saga_don()',
+ h:'Bir basamak: ilerle, sola dön, ilerle, sağa dön. Toplam 4 basamak var.',a:'for i in range(4):\n    ilerle()\n    sola_don()\n    ilerle()\n    saga_don()'},
+{id:'eger',n:'Elma var mı?',t:'Elmalar her çalıştırmada yer değiştiriyor! Her karede önce bak, elma varsa ye.',m:['.#...#..','...#...#','.S?????Y','#....#..','..#.....'],
+ c:'for i in range(6):\n    ilerle()\n    ye()\n',chips:['for i in range(6):','ilerle()','if elma_var():','ye()'],need:[/\bif\b/,'Bu sefer şansın yaver gitti! Her durumda çalışması için if kullan.'],lt:'if ile karar vermek',lp:'if “eğer” demektir. Sorunun cevabı evetse içerideki satırlar çalışır, hayırsa atlanır. Döngünün içindeki if’in altı 8 boşluk içeride olur.',lx:'if elma_var():\n    ye()',
+ h:'ye() satırının önüne if elma_var(): koy ve ye() satırını bir kademe daha içeri it.',a:'for i in range(6):\n    ilerle()\n    if elma_var():\n        ye()'},
+{id:'while',n:'Yol bitene kadar',t:'Yolun uzunluğu her seferinde değişiyor. Piton çalıya gelene kadar gitsin.',m:['.#....#.','..#.#..#','.S......','#...#.#.','..#....#'],gen:1,
+ c:'ilerle(3)\n',chips:['while onu_acik():','ilerle()'],need:[/\bwhile\b/,'Bu kez denk geldi! Uzunluk değişince de çalışsın diye while kullan.'],lt:'while döngüsü',lp:'while “olduğu sürece” demektir. Kaç kez tekrar edeceğini bilmiyorsan işe yarar. Cevap hayır olunca döngü biter.',lx:'while onu_acik():\n    ilerle()',
+ h:'“Önü açık olduğu sürece ilerle” cümlesini Python’a çevir.',a:'while onu_acik():\n    ilerle()'},
+{id:'liste',n:'Yol tarifi',t:'Yol içeri doğru kıvrılıyor. Kenar uzunluklarını bir listeye yaz, piton sırayla okusun.',m:['.S......','.#####..','.#..Y#..','.#.###..','.#......'],
+ c:'yol = [5, 4]\nfor adim in yol:\n    ilerle(adim)\n    saga_don()\n',chips:['yol = [5, 4]','for adim in yol:','ilerle(adim)','saga_don()'],need:[/\[/,'Vardın! Şimdi uzunlukları köşeli parantezli bir listeye koy.'],lt:'Liste',lp:'Liste, birçok değeri sırayla tutar. Değerler köşeli parantez içinde, virgülle ayrılır. for, listedekileri tek tek eline alır.',lx:'meyveler = ["elma", "armut"]\nfor m in meyveler:\n    print(m)',
+ h:'Kenarları say: 5, 4, 4, 2, 2.',a:'yol = [5, 4, 4, 2, 2]\nfor adim in yol:\n    ilerle(adim)\n    saga_don()'},
+{id:'fonksiyon',n:'Kendi komutun',t:'Üç elma üç küçük girintide duruyor. elma_al adında kendi komutunu yap ve üç kez kullan.',m:['..#..#..','##.#.#.#','##A#A#A#','S.......','.#...#..'],
+ c:'def elma_al():\n    ilerle(2)\n    sola_don()\n    ilerle()\n    ye()\n\nelma_al()\n',chips:['def elma_al():','elma_al()','ilerle()','sola_don()','saga_don()','ye()'],need:[/\bdef\b/,'Hepsini yedin! Şimdi tekrar eden kısmı def ile kendi komutuna çevir.'],lt:'def ile komut icat etmek',lp:'def ile komutuna ad verirsin, altına ne yapacağını yazarsın. Adını parantezle çağırınca bütün satırlar çalışır. Buna “fonksiyon” denir.',lx:'def selamla():\n    print("Merhaba")\n    print("Nasılsın?")\n\nselamla()',
+ h:'Elmayı yedikten sonra yola dön ve yine sağa bak: iki kez sola dön, ilerle, bir kez daha sola dön.',a:'def elma_al():\n    ilerle(2)\n    sola_don()\n    ilerle()\n    ye()\n    sola_don()\n    sola_don()\n    ilerle()\n    sola_don()\n\nfor i in range(3):\n    elma_al()'},
+{id:'final',n:'Büyük labirent',t:'Öğrendiğin her şeyi kullan. Önü açıksa ilerle, değilse sağa dön, elma görürsen ye. Yuvaya kadar devam!',m:['.S......','#######.','.....Y#.','.######.','.??????.'],
+ c:'while not yuvada():\n    if onu_acik():\n        ilerle()\n',chips:['while not yuvada():','if onu_acik():','else:','if elma_var():','ilerle()','saga_don()','ye()'],need:[/\bwhile\b/,'Harika! Şimdi aynı yolu while ile, saymadan bul.'],lt:'if ve else',lp:'else “değilse” demektir. if’in cevabı hayır olunca else’in altı çalışır. not ise cevabı tersine çevirir: not yuvada(), “yuvada değil” demektir.',lx:'if onu_acik():\n    ilerle()\nelse:\n    saga_don()',
+ h:'while’ın içinde iki soru var: elma var mı, önü açık mı? Önü kapalıysa else ile saga_don().',a:'while not yuvada():\n    if elma_var():\n        ye()\n    if onu_acik():\n        ilerle()\n    else:\n        saga_don()'},
+{id:'icice',n:'Döngü içinde döngü',t:'Karenin her kenarında 3 elma var, kenar sayısı da 4. En fazla 6 satırla hepsini ye.',m:['..BAAA..','#.A##A.#','..A##A..','#.AAAA.#','...#....'],max:6,
+ c:'for kenar in range(4):\n    ilerle()\n    ye()\n    saga_don()\n',chips:['for kenar in range(4):','for i in range(3):','ilerle()','ye()','saga_don()'],need:[/\bfor\b[^]*\n +for\b/,'Hepsini yedin! Şimdi bir döngünün içine ikinci bir döngü koyarak dene.'],lt:'İç içe döngüler',lp:'İçteki döngü, dıştaki döngünün her turunda baştan sona çalışır. Dışta 4, içte 3 tur varsa toplam 12 kez tekrar edilir.',lx:'for satir in range(2):\n    for i in range(3):\n        print(satir, i)',
+ h:'İçteki döngü bir kenarı bitirsin. Dıştaki döngü bunu 4 kez yapsın ve her kenardan sonra dönsün.',a:'for kenar in range(4):\n    for i in range(3):\n        ilerle()\n        ye()\n    saga_don()'},
+{id:'parametre',n:'Ayarlanabilir komut',t:'Her köşede bir elma var ama aralar farklı. git_ye(n) komutunu yaz: n kare gitsin, elmayı yesin, sağa dönsün.',m:['.S.....A','.#####..','.#A.##..','.#.####.','..A....A'],
+ c:'def git_ye(n):\n    ilerle()\n\ngit_ye(6)\n',chips:['def git_ye(n):','git_ye(6)','ilerle(n)','ye()','saga_don()'],need:[/\bdef\s+\w+\(\s*[A-Za-z_]/,'Hepsini yedin! Şimdi def ile parametre alan bir komut yaz.'],lt:'Parametreli fonksiyon',lp:'Fonksiyonun parantezindeki ad, dışarıdan gelen değeri tutar. git_ye(6) dersen n 6 olur, git_ye(2) dersen 2 olur. Tek tarif, çok kullanım.',lx:'def kare_al(n):\n    print(n * n)\n\nkare_al(4)\nkare_al(9)',
+ h:'Aralar sırayla 6, 4, 5 ve 2 kare.',a:'def git_ye(n):\n    ilerle(n)\n    ye()\n    saga_don()\n\nfor uzunluk in [6, 4, 5, 2]:\n    git_ye(uzunluk)'},
+{id:'sayac',n:'Elma sayacı',t:'Elmaların sayısı her seferinde değişiyor. Hepsini ye ve en sonda kaç elma yediğini print ile söyle.',m:['.#...#..','...#...#','S???????','#....#..','..#.....'],ans:w=>w.ap0.length,
+ c:'sayac = 0\nfor i in range(7):\n    ilerle()\n    if elma_var():\n        ye()\nprint(sayac)\n',chips:['sayac = 0','sayac = sayac + 1','for i in range(7):','if elma_var():','ye()','print(sayac)'],lt:'Sayarak biriktirmek',lp:'sayac = sayac + 1, kutudaki sayıyı alır, 1 ekler ve geri koyar. Kısa yazılışı sayac += 1. Kutuyu döngüden önce sıfırlamayı unutma.',lx:'toplam = 0\nfor sayi in [5, 2, 8]:\n    toplam += sayi\nprint(toplam)',
+ h:'Sayacı yalnızca elma yediğinde artır. Yani bu satır if’in içinde olmalı.',a:'sayac = 0\nfor i in range(7):\n    ilerle()\n    if elma_var():\n        ye()\n        sayac += 1\nprint(sayac)'},
+{id:'enbuyuk',n:'En büyük sayı',t:'Taşların üstünde sayılar var ve hep değişiyor. oku() ile hepsine bak, en büyüğünü print ile söyle.',m:['..#...#.','#...#...','.Snnnnn.','.#....#.','...#....'],ans:w=>Math.max(...w.nums),
+ c:'en_buyuk = 0\nfor i in range(5):\n    ilerle()\n    sayi = oku()\n    print(sayi)\n',chips:['en_buyuk = 0','sayi = oku()','if sayi > en_buyuk:','en_buyuk = sayi','print(en_buyuk)'],need:[/\boku\(/,'Doğru sayı! Ama tahmin değil, oku() ile bulmalısın.'],lt:'Karşılaştırıp hatırlamak',lp:'Bu gerçek bir algoritma. Şimdiye kadarki en büyüğü aklında tut. Daha büyüğünü görünce onu değiştir. Sona gelince elinde en büyük kalır.',lx:'if sayi > en_buyuk:\n    en_buyuk = sayi',
+ h:'Yeni sayı en_buyuk kutusundakinden büyükse kutuya onu koy. print döngüden sonra, en solda olmalı.',a:'en_buyuk = 0\nfor i in range(5):\n    ilerle()\n    sayi = oku()\n    if sayi > en_buyuk:\n        en_buyuk = sayi\nprint(en_buyuk)'},
+{id:'return',n:'Çiftleri topla',t:'Yalnızca çift sayıları topla ve toplamı print ile söyle. Sayının çift olup olmadığını cift_mi(n) fonksiyonun cevaplasın.',m:['#...#...','...#...#','Snnnnnn.','..#...#.','#...#...'],ans:w=>w.nums.reduce((a,n)=>n%2?a:a+n,0),
+ c:'def cift_mi(n):\n    return True\n\ntoplam = 0\nfor i in range(6):\n    ilerle()\n    sayi = oku()\n    if cift_mi(sayi):\n        toplam += sayi\nprint(toplam)\n',chips:['def cift_mi(n):','return n % 2 == 0','if cift_mi(sayi):','toplam += sayi','print(toplam)'],need:[/\breturn\b[^]*%|%[^]*\breturn\b/,'Toplam doğru! Şimdi çift kontrolünü return ve % ile kendi fonksiyonunda yap.'],lt:'return ile cevap vermek',lp:'return, fonksiyonun cevabını geri verir. % işareti bölmeden kalanı bulur: 7 % 2 sonucu 1, 8 % 2 sonucu 0. Kalan 0 ise sayı çifttir.',lx:'def topla(a, b):\n    return a + b\n\nprint(topla(3, 4) * 2)',
+ h:'Şu an cift_mi her sayıya True diyor. Kalanı 0 ile karşılaştır, iki eşittir kullan.',a:'def cift_mi(n):\n    return n % 2 == 0\n\ntoplam = 0\nfor i in range(6):\n    ilerle()\n    sayi = oku()\n    if cift_mi(sayi):\n        toplam += sayi\nprint(toplam)'},
+{id:'sozluk',n:'Gizli harfler',t:'Köşelerdeki harfler kaç adım gideceğini söylüyor: a 2, b 4, c 5 adım. Piton c harfinin üstünde başlıyor. Harfi oku, sözlükten sayıyı bul, git ve sağa dön.',m:['.S....b.','.#####..','.#a.Y#..','.#.###..','.#a...b.'],s0:'c',
+ c:'adim = {"a": 2, "b": 4}\nharf = oku()\nprint(harf)\n',chips:['adim = {"a": 2, "b": 4, "c": 5}','while not yuvada():','harf = oku()','ilerle(adim[harf])','saga_don()'],need:[/\{/,'Vardın! Şimdi harflerle sayıları süslü parantezli bir sözlükte eşleştir.'],lt:'Sözlük',lp:'Sözlük, bir anahtarı bir değerle eşleştirir. Süslü parantezle yazılır. Köşeli parantezin içine anahtarı yazınca değerini alırsın.',lx:'yas = {"Ada": 9, "Can": 11}\nprint(yas["Can"])\nyas["Ada"] = 10',
+ h:'Sözlüğe c’yi de ekle. Yuvaya varana kadar oku, ilerle(adim[harf]) ve saga_don() tekrar etsin.',a:'adim = {"a": 2, "b": 4, "c": 5}\nwhile not yuvada():\n    harf = oku()\n    ilerle(adim[harf])\n    saga_don()'},
+{id:'tarla',n:'Bütün tarlayı tara',t:'Elmalar 8 sütun ve 5 satırlık tarlaya rastgele dağılıyor. Kıvrıla kıvrıla her kareye uğra, hiçbirini kaçırma.',m:['S???????','????????','????????','????????','????????'],
+ c:'def bak():\n    if elma_var():\n        ye()\n\nfor i in range(7):\n    ilerle()\n    bak()\n',chips:['for satir in range(5):','for i in range(7):','if satir % 2 == 0:','else:','bak()','ilerle()','saga_don()','sola_don()'],need:[/\bfor\b[^]*\n +for\b|\bwhile\b/,'Hepsini yedin! Şimdi satırları iç içe döngüyle tara.'],lt:'Sistemli aramak',lp:'Rastgele gezmek yerine her kareye bir düzenle uğra. Soldan sağa giden satırlarda sona gelince sağa, sağdan sola gidenlerde sola dönmek gerekir. Satır numarasının çift ya da tek olması bunu söyler.',lx:'for satir in range(5):\n    if satir % 2 == 0:\n        print("sağa gidiyor")\n    else:\n        print("sola gidiyor")',
+ h:'Satır sonunda dön, 1 ilerle, bak, aynı yöne bir daha dön. Son satırdan sonra (satir 4 iken) aşağı inme.',a:'def bak():\n    if elma_var():\n        ye()\n\nfor satir in range(5):\n    for i in range(7):\n        ilerle()\n        bak()\n    if satir < 4:\n        if satir % 2 == 0:\n            saga_don()\n            ilerle()\n            saga_don()\n        else:\n            sola_don()\n            ilerle()\n            sola_don()\n        bak()'},
+{id:'sagel',n:'Sağ el kuralı',t:'Labirent her seferinde baştan kuruluyor, yolu ezberleyemezsin. Her labirentte yuvayı bulan bir kod yaz.',maze:'Y',m:['S.......','........','........','........','........'],
+ c:'while not yuvada():\n    if onu_acik():\n        ilerle()\n    else:\n        sola_don()\n',chips:['while not yuvada():','if sag_acik():','elif onu_acik():','else:','saga_don()','sola_don()','ilerle()'],need:[/\bs(ag|ol)_acik\(/,'Yuvayı buldun! Her labirentte çalışması için sag_acik() ya da sol_acik() kullan.'],lt:'Labirent algoritması',lp:'Sağ elini duvardan hiç çekmeden yürürsen böyle bir labirentte mutlaka çıkışı bulursun. elif “değilse ama” demektir, sorular sırayla denenir.',lx:'if sag_acik():\n    print("sağa git")\nelif onu_acik():\n    print("düz git")\nelse:\n    print("sola dön")',
+ h:'Sağ açıksa sağa dön ve ilerle. Değilse ve ön açıksa ilerle. İkisi de kapalıysa sola dön.',a:'while not yuvada():\n    if sag_acik():\n        saga_don()\n        ilerle()\n    elif onu_acik():\n        ilerle()\n    else:\n        sola_don()'},
+{id:'ozyineleme',n:'Usta görevi',t:'Elmalar labirentin çıkmaz yollarına saklandı. Kendi kendini çağıran bir gez() fonksiyonuyla her köşeyi dolaş ve hepsini ye.',maze:'A',m:['S.......','........','........','........','........'],
+ c:'def gez():\n    if elma_var():\n        ye()\n    # sağa, öne ve sola bak\n    # açık yol varsa ilerle ve yine gez()\n    # sonunda geldiğin kareye dön\n\nfor i in range(4):\n    if onu_acik():\n        ilerle()\n        gez()\n    saga_don()\n',chips:['def gez():','gez()','for i in range(3):','if onu_acik():','ilerle()','saga_don()','sola_don()'],need:[/\bdef\s+(\w+)\([^)]*\):[^\n]*(?:\n(?: +[^\n]*)?)*?\n? +[^\n]*\b\1\(/,'Bütün elmaları buldun! Şimdi aynı işi kendini çağıran bir fonksiyonla yap.'],lt:'Özyineleme',lp:'Bir fonksiyon kendini de çağırabilir. Her çağrı yolun kalan küçük parçasını gezer, çıkmaza gelince bir öncekine döner. Bilgisayarlar dosya klasörlerini de böyle dolaşır.',lx:'def geri_say(n):\n    if n == 0:\n        print("Başla!")\n    else:\n        print(n)\n        geri_say(n - 1)\n\ngeri_say(3)',
+ h:'gez() içinde sağa dön. Sonra 3 kez: önü açıksa ilerle ve gez(), ardından sola dön. Artık geriye bakıyorsun: ilerle ve iki kez sola dön.',a:'def gez():\n    if elma_var():\n        ye()\n    saga_don()\n    for i in range(3):\n        if onu_acik():\n            ilerle()\n            gez()\n        sola_don()\n    ilerle()\n    sola_don()\n    sola_don()\n\nfor i in range(4):\n    if onu_acik():\n        ilerle()\n        gez()\n    saga_don()'},
+{id:'serbest',n:'Serbest bahçe',free:1,t:'Burada görev yok. boya() ile geçtiğin yerleri renklendir, istediğin resmi yap.',m:['........','.S......','........','........','........'],
+ c:'renkler = ["mavi", "sari", "kirmizi", "mor"]\nfor renk in renkler:\n    boya(renk)\n    ilerle(3)\n    saga_don()\n',chips:['boya("mavi")','ilerle(2)','saga_don()','sola_don()','for i in range(4):','print("Bitti!")'],lt:'Kendi fikrini dene',lp:'Renkler: mavi, sari, kirmizi, mor, turuncu, pembe, beyaz, siyah. boya("yok") boyamayı bırakır. Kodunu bozmaktan korkma, her zaman baştan başlayabilirsin.',lx:'boya("pembe")\nilerle(4)',
+ h:'Bir harf çizmeyi dene. L harfi için: aşağı 3, sola dön, ileri 2.',a:'boya("mor")\nsaga_don()\nilerle(3)\nsola_don()\nilerle(2)'}];
+const SELF=/\bdef\s+(\w+)\([^)]*\):[^\n]*(?:\n(?: +[^\n]*)?)*?\n? +[^\n]*\b\1\(/;
+T.push(
+{id:'hesap',n:'Zor hesap',t:'Kaplumbağa 125 + 378 kaç eder merak ediyor. Yanına git ve hesabı Python’a yaptır.',m:['...#....','.#....#.','.S....T.','..#.....','.....#..'],ans:()=>503,
+ c:'ilerle(4)\nprint("125 + 378")\n',chips:['ilerle(4)','print(125 + 378)'],need:[/print\([^\n]*\+/,'Doğru! Ama hesabı sen yapma, print içinde Python yapsın.'],lt:'Tırnak farkı',lp:'Tırnak içindeki her şey yazıdır, olduğu gibi yazılır. Tırnaksız yazarsan Python önce hesaplar. Çarpma için *, bölme için / kullanılır.',lx:'print("6 * 7")\nprint(6 * 7)',
+ h:'Tırnakları kaldırınca ne oluyor?',a:'ilerle(4)\nprint(125 + 378)'},
+{id:'buyuyen',n:'Büyüyen adımlar',t:'Her dönüşten sonra yol 1 kare uzuyor: 1, 2, 3, 4. Tek bir adim kutusu kullan ve onu büyüt.',m:['.Y..#...','#.#..#..','...S...#','#.#..#..','#......#'],
+ c:'adim = 1\nilerle(adim)\nsaga_don()\nadim = adim + 1\n',chips:['adim = 1','adim = adim + 1','ilerle(adim)','saga_don()'],need:[/\b(\w+)\s*(=\s*\1\s*\+|\+=)/,'Vardın! Şimdi adim = adim + 1 ile kutuyu büyüterek dene.'],lt:'Kutudaki değeri değiştirmek',lp:'adim = adim + 1 satırında Python önce sağ tarafı hesaplar: kutudaki sayıya 1 ekler. Sonra sonucu aynı kutuya koyar. Eski sayı silinir.',lx:'para = 10\npara = para - 3\nprint(para)',
+ h:'“İlerle, dön, büyüt” üçlüsünü yaz. Dördüncü kenarda yuvaya varırsın.',a:'adim = 1\nilerle(adim)\nsaga_don()\nadim = adim + 1\nilerle(adim)\nsaga_don()\nadim = adim + 1\nilerle(adim)\nsaga_don()\nadim = adim + 1\nilerle(adim)'},
+{id:'ikikutu',n:'İki kutu',t:'Dikdörtgenin dört köşesinde elma var. Uzun kenarı en, kısa kenarı boy kutusunda sakla.',m:['.B....A.','..####..','#.####.#','.A....A.','..#..#..'],
+ c:'en = 5\nboy = 1\nilerle(en)\nye()\nsaga_don()\n',chips:['en = 5','boy = 3','ilerle(en)','ilerle(boy)','ye()','saga_don()'],need:[/ilerle\(\s*([A-Za-z_]\w*)\s*\)[^]*ilerle\(\s*(?!\1\b)[A-Za-z_]/,'Hepsini yedin! Şimdi iki ayrı değişken kullanarak dene.'],lt:'Birden çok değişken',lp:'İstediğin kadar kutun olabilir, yeter ki adları farklı olsun. Kutuya ne sakladığını anlatan bir ad seç. Böylece kodunu okuyan herkes anlar.',lx:'en = 6\nboy = 2\nprint(en * boy)',
+ h:'Sıra şöyle: en, boy, en, boy. Her köşede ye ve sağa dön. Son elma başladığın yerde.',a:'en = 5\nboy = 3\nilerle(en)\nye()\nsaga_don()\nilerle(boy)\nye()\nsaga_don()\nilerle(en)\nye()\nsaga_don()\nilerle(boy)\nye()'},
+{id:'kare',n:'Kareyi dolaş',t:'Karenin dört köşesinde elma var. En fazla 4 satır kodla hepsini ye.',m:['..B..A..','#..##..#','.#.##.#.','..A..A..','#......#'],max:4,
+ c:'for i in range(4):\n    ilerle(1)\n',chips:['for i in range(4):','ilerle(3)','ye()','saga_don()'],need:[/\bfor\b/,'Hepsini yedin! Şimdi for döngüsüyle yap.'],lt:'Bir kenar, dört tekrar',lp:'Karenin dört kenarı birbirinin aynısı. Bir kenarı doğru yazarsan gerisini döngü halleder. Önce bir kenarı düşün, sonra tekrar ettir.',lx:'for i in range(4):\n    print("bir kenar")',
+ h:'Bir kenar: 3 kare ilerle, ye, sağa dön.',a:'for i in range(4):\n    ilerle(3)\n    ye()\n    saga_don()'},
+{id:'catal',n:'Yol ayrımı',t:'Yuva bazen dümdüz ileride, bazen aşağıda. Ayrıma gelince önüne bak ve doğru yolu seç.',m:['.#...#..','...#..#.','.S......','#.#..#.#','..#...#.'],fork:1,
+ c:'ilerle(3)\nif onu_acik():\n    ilerle(3)\n',chips:['if onu_acik():','else:','ilerle(3)','ilerle(2)','saga_don()'],need:[/\belse\b/,'Bu sefer denk geldi! İki yol için de çalışsın diye else kullan.'],lt:'else: değilse',lp:'if’in cevabı evetse üstteki kısım, hayırsa else’in altı çalışır. İkisi birden asla çalışmaz. else, if ile aynı hizada durur.',lx:'if onu_acik():\n    print("Yol açık")\nelse:\n    print("Yol kapalı")',
+ h:'Önün kapalıysa sağa dön ve 2 kare ilerle.',a:'ilerle(3)\nif onu_acik():\n    ilerle(3)\nelse:\n    saga_don()\n    ilerle(2)'},
+{id:'buyukkucuk',n:'Büyük mü küçük mü?',t:'Taştaki sayı her seferinde değişiyor. 15’ten büyükse büyük, değilse küçük yazdır.',m:['.#...#..','...#...#','.S..n...','#....#..','..#.....'],ans:w=>w.nums[0]>15?'büyük':'küçük',
+ c:'ilerle(3)\nsayi = oku()\nprint(sayi)\n',chips:['sayi = oku()','if sayi > 15:','else:','print("büyük")','print("küçük")'],need:[/\bif\b[^]*\boku|\boku\([^]*\bif\b/,'Bu sefer tuttu! Sayıya bakıp if ile karar ver.'],lt:'Sayıları karşılaştırmak',lp:'> büyüktür, < küçüktür, == eşittir demektir. Tek = kutuya koyar, çift == ise sorar. İkisini karıştırma.',lx:'sayi = 8\nif sayi == 8:\n    print("Sekiz!")',
+ h:'Önce oku() ile sayıyı kutuya al. Sonra if sayi > 15: ile sor.',a:'ilerle(3)\nsayi = oku()\nif sayi > 15:\n    print("büyük")\nelse:\n    print("küçük")'},
+{id:'gerisayim',n:'Geri sayım',t:'Roket gibi kalk! Önce 5’ten 1’e kadar say, her sayıyı yazdır. Sonra yuvaya git.',m:['..#...#.','.#...#..','.S...Y..','....#..#','.#......'],ans:()=>[5,4,3,2,1],
+ c:'n = 5\nprint(n)\nilerle(4)\n',chips:['n = 5','while n > 0:','print(n)','n = n - 1','ilerle(4)'],need:[/\bwhile\b/,'Doğru saydın! Şimdi while döngüsüyle say.'],lt:'Sayan döngü',lp:'while, her turdan önce sorusunu yeniden sorar. Bu yüzden içeride bir şey değişmeli. n hiç küçülmezse döngü sonsuza kadar sürer.',lx:'n = 1\nwhile n < 4:\n    print(n)\n    n = n + 1',
+ h:'while n > 0: altında önce yazdır, sonra n’yi 1 azalt. ilerle(4) döngünün dışında, en solda olsun.',a:'n = 5\nwhile n > 0:\n    print(n)\n    n = n - 1\nilerle(4)'},
+{id:'yonler',n:'Sözlü tarif',t:'Tarif bir listede: duz, duz, sol, duz, sag, duz, sag. Her sözde gerekiyorsa dön, sonra 1 kare ilerle.',m:['..#...#.','##....##','.##.#Y#.','.S...#..','#..#..#.'],
+ c:'yonler = ["duz", "duz", "sol", "duz", "sag", "duz", "sag"]\nfor yon in yonler:\n    ilerle()\n',chips:['for yon in yonler:','if yon == "sag":','if yon == "sol":','saga_don()','sola_don()','ilerle()'],need:[/\[[^]*\bfor\b[^]*\bif\b/,'Vardın! Şimdi listeyi for ile gez ve if ile karar ver.'],lt:'Listeyi gezip karar vermek',lp:'for, listedeki sözleri tek tek yon kutusuna koyar. Her birinde if ile “bu söz sağ mı?” diye sorabilirsin. Yazıları karşılaştırırken de == kullanılır.',lx:'for hava in ["güneş", "yağmur"]:\n    if hava == "yağmur":\n        print("Şemsiye al")',
+ h:'Döngünün içinde iki if olsun, biri sag biri sol için. ilerle() ikisinden sonra ve döngünün içinde.',a:'yonler = ["duz", "duz", "sol", "duz", "sag", "duz", "sag"]\nfor yon in yonler:\n    if yon == "sag":\n        saga_don()\n    if yon == "sol":\n        sola_don()\n    ilerle()'},
+{id:'ters',n:'Tersten söyle',t:'Beş taştaki sayıları sırayla bir listeye koy. Sonra listeyi sondan başa doğru, her satıra bir sayı gelecek şekilde yazdır.',m:['..#...#.','#...#...','.Snnnnn.','.#....#.','...#....'],ans:w=>[...w.nums].reverse(),
+ c:'sayilar = []\nfor i in range(5):\n    ilerle()\n    sayilar.append(oku())\nprint(sayilar)\n',chips:['sayilar = []','sayilar.append(oku())','for sayi in reversed(sayilar):','print(sayi)'],need:[/\boku\(/,'Doğru! Ama sayıları oku() ile taşlardan al.'],lt:'Boş liste doldurmak',lp:'[] boş bir listedir. append, listenin sonuna yeni bir şey ekler. reversed ise listeyi sondan başa doğru gezdirir.',lx:'harfler = []\nharfler.append("a")\nharfler.append("b")\nfor h in reversed(harfler):\n    print(h)',
+ h:'Son satırdaki print yerine ikinci bir for yaz: for sayi in reversed(sayilar):',a:'sayilar = []\nfor i in range(5):\n    ilerle()\n    sayilar.append(oku())\nfor sayi in reversed(sayilar):\n    print(sayi)'},
+{id:'zipla',n:'İki ayarlı komut',t:'zipla(a, b) komutunu yaz: a kare ileri, b kare yukarı gitsin, elmayı yesin ve yine sağa baksın.',m:['.#...#.A','..##A...','#..#.#..','.#.A..#.','.S..#.#.'],
+ c:'def zipla(a, b):\n    ilerle(a)\n\nzipla(2, 1)\n',chips:['def zipla(a, b):','zipla(2, 1)','ilerle(a)','ilerle(b)','sola_don()','saga_don()','ye()'],need:[/\bdef\s+\w+\([^),\n]+,/,'Hepsini yedin! Şimdi iki parametreli bir komut yaz.'],lt:'İki parametre',lp:'Bir fonksiyon birden çok bilgi alabilir, aralarına virgül konur. Sıra önemlidir: zipla(2, 1) yazınca a 2, b 1 olur.',lx:'def tanit(ad, yas):\n    print(ad, yas)\n\ntanit("Ada", 9)',
+ h:'Üç zıplama var: (2, 1), (1, 2) ve (3, 1).',a:'def zipla(a, b):\n    ilerle(a)\n    sola_don()\n    ilerle(b)\n    saga_don()\n    ye()\n\nzipla(2, 1)\nzipla(1, 2)\nzipla(3, 1)'},
+{id:'buyukolan',n:'Hangisi büyük?',t:'İki taşı oku. Büyük olanı bulan buyuk_olan(a, b) fonksiyonunu yaz ve sonucu yazdır.',m:['.#...#..','...#...#','.Sn.n...','#....#..','..#.....'],ans:w=>Math.max(...w.nums),chips:[],
+ c:'def buyuk_olan(a, b):\n    return a\n\nilerle()\nbirinci = oku()\nilerle(2)\nikinci = oku()\nprint(buyuk_olan(birinci, ikinci))\n',need:[/\bif\b[^]*\breturn\b/,'Doğru sayı! Ama her zaman tutmaz. Fonksiyonun içinde if ile karşılaştır.'],lt:'return işi bitirir',lp:'Python return satırına gelince cevabı verir ve fonksiyondan çıkar. Altındaki satırlar çalışmaz. Bu yüzden iki farklı return yazabilirsin.',lx:'def isaret(n):\n    if n < 0:\n        return "eksi"\n    return "artı"\n\nprint(isaret(4))',
+ h:'a, b’den büyükse a’yı, değilse b’yi geri ver.',a:'def buyuk_olan(a, b):\n    if a > b:\n        return a\n    return b\n\nilerle()\nbirinci = oku()\nilerle(2)\nikinci = oku()\nprint(buyuk_olan(birinci, ikinci))'},
+{id:'asal',n:'Asal avcısı',t:'Taşlardaki sayıların kaçı asal? Asal sayı 1’den büyüktür, yalnızca 1’e ve kendine tam bölünür. En sonda kaç tane olduğunu yazdır.',m:['#...#...','...#...#','Snnnnnn.','..#...#.','#...#...'],chips:[],ans:w=>w.nums.filter(n=>{if(n<2)return false;for(let b=2;b<n;b++)if(n%b===0)return false;return true}).length,
+ c:'def asal_mi(n):\n    # 2’den n’ye kadar bölenleri dene\n    return True\n\nadet = 0\nfor i in range(6):\n    ilerle()\n',need:[/%/,'Sayı doğru! Şimdi asal olup olmadığını % ile gerçekten kontrol et.'],lt:'Hepsini denemek',lp:'range(2, n), 2’den başlar ve n’den bir önce durur. Bölenlerden biri kalansız bölerse sayı asal değildir, hemen False dön. Hiçbiri bölmediyse sonda True dön.',lx:'for b in range(2, 6):\n    print(b, 12 % b == 0)',
+ h:'Döngünün içinde if n % b == 0: return False. return True ise döngünün dışında olmalı. 1 sayısını en başta ayrıca ele.',a:'def asal_mi(n):\n    if n < 2:\n        return False\n    for b in range(2, n):\n        if n % b == 0:\n            return False\n    return True\n\nadet = 0\nfor i in range(6):\n    ilerle()\n    if asal_mi(oku()):\n        adet += 1\nprint(adet)'},
+{id:'yildiz',n:'Yıldız merdiveni',t:'Kaplumbağanın yanına git ve ona yıldızlardan merdiven çiz: ilk satırda 1, son satırda 5 yıldız.',m:['.#......','......#.','..#.....','.S...T..','#.....#.'],chips:[],ans:()=>['*','**','***','****','*****'],max:4,
+ c:'ilerle(3)\nprint("*")\nprint("**")\n',need:[/\b(for|while)\b/,'Güzel merdiven! Şimdi döngüyle çiz.'],lt:'Yazıyı çoğaltmak',lp:'Python’da yazı bir sayıyla çarpılabilir: "ha" * 3 sonucu hahaha olur. range(1, 6) ise 1, 2, 3, 4, 5 sayılarını verir.',lx:'for i in range(1, 4):\n    print("ha" * i)',
+ h:'Döngü sayısı kaçıncı satırda olduğunu söyler. O satırda o kadar yıldız var.',a:'ilerle(3)\nfor i in range(1, 6):\n    print("*" * i)'},
+{id:'sirala',n:'Küçükten büyüğe',t:'Taşları oku, sayıları küçükten büyüğe sıralayıp her satıra bir sayı yazdır. Hazır sort ve sorted yasak!',m:['..#...#.','#...#...','.Snnnnn.','.#....#.','...#....'],chips:[],ans:w=>[...w.nums].sort((a,b)=>a-b),
+ c:'sayilar = []\nfor i in range(5):\n    ilerle()\n    sayilar.append(oku())\n\n# şimdi sırala\n',need:[/^(?![^]*\bsort(ed)?\b)[^]*\boku\(/,'Doğru sıraladın! Şimdi hazır sort olmadan, kendi algoritmanla dene.'],lt:'Kabarcık sıralama',lp:'Yan yana iki sayıya bak, soldaki büyükse yer değiştir. Listeyi baştan sona her geçişinde en büyük kalan sona kayar. Yeterince geçince liste sıralanır.',lx:'a = [7, 2]\nif a[0] > a[1]:\n    a[0], a[1] = a[1], a[0]\nprint(a)',
+ h:'İç içe iki döngü kur: dıştaki 5 geçiş, içteki i için range(4). İçeride sayilar[i] ile sayilar[i + 1] sayılarını karşılaştır.',a:'sayilar = []\nfor i in range(5):\n    ilerle()\n    sayilar.append(oku())\n\nfor gecis in range(5):\n    for i in range(4):\n        if sayilar[i] > sayilar[i + 1]:\n            sayilar[i], sayilar[i + 1] = sayilar[i + 1], sayilar[i]\n\nfor sayi in sayilar:\n    print(sayi)'},
+{id:'harfsay',n:'Harfleri say',t:'Taşlarda a, b ve c harfleri var. Her harften kaç tane olduğunu say. Önce a’nın, sonra b’nin, sonra c’nin sayısını yazdır.',m:['#...#...','...#...#','Shhhhhhh','..#...#.','#...#...'],chips:[],ans:w=>['a','b','c'].map(h=>[...w.tile.values()].filter(v=>v===h).length),
+ c:'adet = {"a": 0, "b": 0, "c": 0}\nfor i in range(7):\n    ilerle()\n    harf = oku()\n',need:[/\{/,'Doğru saydın! Şimdi sayıları bir sözlükte tut.'],lt:'Sözlükle saymak',lp:'Her harfin kendi sayacı olsun istiyorsan sözlük tam sana göre. adet[harf] += 1, o harfin sayacını 1 artırır. Hangi harf olduğunu sormana bile gerek kalmaz.',lx:'puan = {"Ada": 0, "Can": 0}\nfor ad in ["Can", "Ada", "Can"]:\n    puan[ad] += 1\nprint(puan["Can"])',
+ h:'Döngünün içine adet[harf] += 1 ekle. Sonunda üç print yaz.',a:'adet = {"a": 0, "b": 0, "c": 0}\nfor i in range(7):\n    ilerle()\n    harf = oku()\n    adet[harf] += 1\nprint(adet["a"])\nprint(adet["b"])\nprint(adet["c"])'},
+{id:'sifre',n:'Şifreli kelime',t:'Dört taşta şifreli bir kelime var. Anahtar: x harfi e, q harfi l, w harfi m, z harfi a, p harfi k demek. Kelimeyi çöz ve tek satırda yazdır.',m:['..#...#.','#...#...','.S......','.#....#.','...#....'],word:['elma','kale','alem','emek'],chips:[],ans:w=>w.word,
+ c:'anahtar = {"x": "e", "q": "l"}\nkelime = ""\n',need:[/\{/,'Doğru kelime! Şimdi şifreyi bir sözlükle çöz.'],lt:'Yazıyı harf harf kurmak',lp:'"" boş bir yazıdır. Her turda sonuna bir harf eklersen kelime yavaş yavaş oluşur. İlk gizli mesajlar da böyle bir tabloyla çözülürdü.',lx:'kelime = ""\nfor h in ["k", "u", "ş"]:\n    kelime = kelime + h\nprint(kelime)',
+ h:'4 kez: ilerle, oku, anahtar[harf] değerini kelimenin sonuna ekle. print döngünün dışında olsun.',a:'anahtar = {"x": "e", "q": "l", "w": "m", "z": "a", "p": "k"}\nkelime = ""\nfor i in range(4):\n    ilerle()\n    kelime = kelime + anahtar[oku()]\nprint(kelime)'},
+{id:'faktoriyel',n:'Çarpım zinciri',t:'Taştaki sayı n olsun. n’den 1’e kadar bütün sayıların çarpımını yazdır. Örneğin 4 için 4 * 3 * 2 * 1 = 24. Fonksiyonun kendini çağırsın.',m:['.#...#..','...#...#','.S..n...','#....#..','..#.....'],lo:3,hi2:7,chips:[],ans:w=>{let k=1;for(let i=2;i<=w.nums[0];i++)k*=i;return k},
+ c:'def carpim(n):\n    if n == 1:\n        return 1\n    # değilse?\n\nilerle(3)\nprint(carpim(oku()))\n',need:[SELF,'Sonuç doğru! Şimdi fonksiyonun içinde fonksiyonun kendisini çağır.'],lt:'Büyük işi küçültmek',lp:'4’ün çarpım zinciri, 4 çarpı 3’ün zinciridir. 3’ünki de 3 çarpı 2’nin zinciri. 1’e gelince durursun. Matematikte buna “faktöriyel” denir.',lx:'def topla(n):\n    if n == 0:\n        return 0\n    return n + topla(n - 1)\n\nprint(topla(4))',
+ h:'n 1 değilse cevap: n çarpı carpim(n - 1).',a:'def carpim(n):\n    if n == 1:\n        return 1\n    return n * carpim(n - 1)\n\nilerle(3)\nprint(carpim(oku()))'});
+
+/* Konular: her biri bir ders ve üç görev.
+   Ders adımı s: [satır, açıklama, kutular, ekrana yazılan]. Soru q: kod, soru, seçenekler, doğrunun sırası, açıklama. */
+const U=[
+{u:'Komutlar',g:['ilk','donus','elma'],n:'Komut nedir?',p:'Bilgisayar çok hızlıdır ama ne yapacağına kendi karar vermez. Ona yapacağı işleri satır satır yazarsın. Her satır bir komuttur, hepsine birden program denir. Tıpkı yemek tarifi gibi, en üstten başlayıp sırayla yapar. Aşağıdaki print, ekrana yazı yazdıran komuttur.',
+ c:'print("Uyan")\nprint("Giyin")\nprint("Okula git")',s:[[1,'Python en üst satırdan başlar. İlk komutu yapar.',{},'Uyan'],[2,'Sonra bir alttaki satıra geçer.',{},'Giyin'],[3,'Son satırı da yapar. Başka satır kalmadı, program biter. Satırların yerini değiştirseydin önce okula gidip sonra giyinirdin!',{},'Okula git']],
+ q:['print("Ayran")\nprint("Simit")','Ekranda ilk hangisi yazar?',['Ayran','Simit','İkisi aynı anda'],0,'Python yukarıdan aşağıya gider, önce ilk satırı yapar.']},
+{u:'Sayı ve yazı',g:['sayi','merhaba','hesap'],n:'Sayılar ve yazılar',p:'Python iki şeyi birbirinden ayırır: sayılar ve yazılar. Yazılar tırnak içinde durur, sayılar tırnaksız yazılır. Python tırnak içine hiç dokunmaz, olduğu gibi bırakır. Tırnaksız bir hesap görürse önce hesaplar.',
+ c:'print("2 + 3")\nprint(2 + 3)\nprint("kar" + "puz")',s:[[1,'Tırnak var, demek ki bu bir yazı. Python hesap yapmaz, aynen yazar.',{},'2 + 3'],[2,'Tırnak yok, demek ki bu bir hesap. Python toplar ve sonucu yazar.',{},'5'],[3,'İki yazıyı + ile toplarsan yan yana yapışırlar.',{},'karpuz']],
+ q:['print("5" + "5")','Ekranda ne yazar?',['55','10','5 + 5'],0,'Tırnak içinde oldukları için ikisi de yazı. Yazılar toplanınca yan yana yapışır.']},
+{u:'Değişken',g:['degisken','buyuyen','ikikutu'],n:'Değişken nedir?',p:'Değişken, üstünde adı yazan bir kutudur. İçine bir değer koyarsın ve sonra adını söyleyerek onu geri istersin. Oyunlardaki puan ve can sayısı da böyle kutularda durur. = işareti burada “eşittir” değil, “kutuya koy” demektir.',
+ c:'elma = 3\nelma = elma + 2\nprint(elma)',s:[[1,'elma adında bir kutu açılır, içine 3 konur.',{elma:'3'}],[2,'Önce sağ taraf hesaplanır: kutudaki 3 artı 2, yani 5. Sonuç aynı kutuya konur, eski 3 gider.',{elma:'5'}],[3,'print kutunun adını değil, içindekini yazar. Çünkü elma tırnaksız yazılmış.',{},'5']],
+ q:['x = 4\nx = x + 1\nx = x + 1\nprint(x)','Ekranda ne yazar?',['6','4','x'],0,'Kutu önce 4, sonra 5, sonra 6 oldu.']},
+{u:'for',g:['dongu','kare','merdiven'],n:'for döngüsü nedir?',p:'Aynı işi 100 kez yapman gerekse 100 satır yazar mıydın? for döngüsü tekrarı senin yerine yapar. range(3) “üç kez” demektir. Tekrar edecek satırlar 4 boşluk içeride durur. Python neyin tekrar edeceğini bu boşluktan anlar. i ise kaçıncı turda olduğunu tutan kutudur ve saymaya 0’dan başlar.',
+ c:'for i in range(3):\n    print("Hop")\nprint("Bitti")',s:[[1,'Döngü başlar. İlk turda i kutusu 0 olur.',{i:'0'}],[2,'İçerideki satır çalışır.',{},'Hop'],[1,'İçeride satır kalmadı, Python başa döner. İkinci tur, i artık 1.',{i:'1'}],[2,'Aynı satır bir daha çalışır.',{},'Hop'],[1,'Üçüncü ve son tur, i 2 oldu.',{i:'2'}],[2,'Üçüncü kez yazar.',{},'Hop'],[3,'Üç tur bitti. Bu satır içeride değil, o yüzden yalnızca bir kez çalışır.',{},'Bitti']],
+ q:['for i in range(4):\n    print("A")\nprint("B")','B kaç kez yazılır?',['1','4','5'],0,'print("B") en solda, döngünün dışında. Tekrar etmez.']},
+{u:'if',g:['eger','catal','buyukkucuk'],n:'if ile karar vermek',p:'“Yağmur yağıyorsa şemsiye al, yağmıyorsa şapka tak.” Her gün böyle kararlar verirsin. Python’da “eğer” için if, “değilse” için else yazılır. if’in yanına cevabı evet ya da hayır olan bir soru konur. Python iki yoldan yalnızca birini seçer.',
+ c:'yas = 7\nif yas > 10:\n    print("Büyük kaydırak")\nelse:\n    print("Küçük kaydırak")',s:[[1,'yas kutusuna 7 konur.',{yas:'7'}],[2,'Soru: 7, 10’dan büyük mü? Hayır.',{}],[4,'Cevap hayır olduğu için 3. satır atlanır ve else kısmına geçilir.',{}],[5,'else’in altındaki satır çalışır.',{},'Küçük kaydırak']],
+ q:['puan = 10\nif puan > 10:\n    print("Kazandın")\nelse:\n    print("Tekrar dene")','Ekranda ne yazar?',['Tekrar dene','Kazandın','İkisi de'],0,'10, 10’dan büyük değildir, ona eşittir. Bu yüzden else çalışır.']},
+{u:'while',g:['while','gerisayim','final'],n:'while döngüsü nedir?',p:'for kaç kez tekrar edeceğini baştan bilir. Peki ya bilmiyorsan? “Çorba bitene kadar kaşıkla” derken kaşık sayısını söylemezsin. while “olduğu sürece” demektir. Her turdan önce sorusunu sorar, cevap evetse bir tur daha döner. İçeride bir şey değişmezse döngü hiç bitmez!',
+ c:'pil = 2\nwhile pil > 0:\n    print(pil)\n    pil = pil - 1\nprint("Bitti")',s:[[1,'pil kutusuna 2 konur.',{pil:'2'}],[2,'Soru: 2, 0’dan büyük mü? Evet, içeri gir.',{}],[3,'pil yazdırılır.',{},'2'],[4,'pil 1 azalır.',{pil:'1'}],[2,'Başa dön, yeniden sor: 1, 0’dan büyük mü? Evet.',{}],[3,'Yine yazdırılır.',{},'1'],[4,'pil 0 olur.',{pil:'0'}],[2,'0, 0’dan büyük mü? Hayır. Döngü biter.',{}],[5,'Döngünün dışındaki satır çalışır.',{},'Bitti']],
+ q:['n = 2\nwhile n < 5:\n    print(n)\n    n = n + 1','Kaç sayı yazdırılır?',['3','5','Hiç bitmez'],0,'2, 3 ve 4 yazılır. n 5 olunca soru hayır der.']},
+{u:'Listeler',g:['liste','yonler','ters'],n:'Liste nedir?',p:'Değişken bir kutuysa liste, yan yana dizilmiş kutulardan oluşan bir trendir. Alışveriş listesi gibi birçok şeyi sırayla tutar. Köşeli parantezle yazılır. Vagonların numarası 0’dan başlar, yani ilk vagon 0 numaradır.',
+ c:'meyve = ["elma", "armut"]\nmeyve.append("kiraz")\nprint(meyve[0])\nprint(len(meyve))',s:[[1,'İki vagonlu bir liste kurulur.',{meyve:'["elma", "armut"]'}],[2,'append, listenin sonuna yeni bir vagon ekler.',{meyve:'["elma", "armut", "kiraz"]'}],[3,'meyve[0] ilk vagondakini verir. Sayma 0’dan başlar!',{},'elma'],[4,'len, listede kaç şey olduğunu söyler.',{},'3']],
+ q:['renk = ["mavi", "sarı", "mor"]\nprint(renk[1])','Ekranda ne yazar?',['sarı','mavi','mor'],0,'0 numara mavi, 1 numara sarı.']},
+{u:'Fonksiyon',g:['fonksiyon','parametre','zipla'],n:'Fonksiyon nedir?',p:'Fonksiyon, kendi yaptığın komuttur. “Diş fırçala” deyince macunu sürmen, fırçalaman ve ağzını çalkalaman gerektiğini bilirsin, her seferinde anlatmazlar. def ile komutuna bir ad verir, altına ne yapacağını yazarsın. Parantezin içine de dışarıdan gelecek bilginin adını koyabilirsin.',
+ c:'def selam(ad):\n    print("Merhaba " + ad)\n\nselam("Ada")\nselam("Can")',s:[[1,'Python selam komutunu öğrenir. Henüz ekrana bir şey yazmaz, yalnızca tarifi aklında tutar.',{selam:'bir komut'}],[4,'Şimdi komut çağrılıyor. "Ada" yazısı ad kutusuna girer.',{ad:'"Ada"'}],[2,'Tarifteki satır çalışır.',{},'Merhaba Ada'],[5,'Aynı komut bir daha çağrılır, bu kez ad kutusunda "Can" var.',{ad:'"Can"'}],[2,'Tarif aynı, sonuç farklı!',{},'Merhaba Can']],
+ q:['def kare(n):\n    print(n * n)\n\nkare(3)','Ekranda ne yazar?',['9','6','Hiçbir şey'],0,'n kutusuna 3 girdi, 3 * 3 = 9.']},
+{u:'return',g:['buyukolan','return','asal'],n:'return ile cevap almak',p:'Bazı fonksiyonlar bir iş yapar, bazıları bir soruyu cevaplar. Hesap makinesine sayı verirsin, o da sana sonuç verir. return, fonksiyonun cevabını geri gönderir. print ekrana yazar, return ise cevabı programına verir. Böylece o cevabı kutuya koyabilir ya da başka hesapta kullanabilirsin.',
+ c:'def iki_kat(n):\n    return n * 2\n\na = iki_kat(5)\nprint(a + 1)',s:[[1,'Python iki_kat komutunu öğrenir.',{iki_kat:'bir komut'}],[4,'Önce sağ taraf: iki_kat çağrılır ve n kutusuna 5 girer.',{n:'5'}],[2,'5 * 2 hesaplanır, return 10 cevabını geri gönderir.',{}],[4,'Gelen cevap a kutusuna konur. Fonksiyon bittiği için n kutusu kaybolur.',{a:'10',n:null}],[5,'10 + 1 yazdırılır.',{},'11']],
+ q:['def bir_ekle(n):\n    return n + 1\n\nprint(bir_ekle(bir_ekle(1)))','Ekranda ne yazar?',['3','2','11'],0,'İçteki çağrı 2 verir. Dıştaki de ona 1 ekler.']},
+{u:'İç içe döngü',g:['icice','yildiz','tarla'],n:'Döngü içinde döngü',p:'Saatin yelkovanını düşün: akrep bir adım atana kadar yelkovan bütün turu tamamlar. İç içe döngüler de böyledir. Dıştaki döngünün her turunda içteki döngü baştan sona çalışır. Satır ve sütunları gezmek, resim çizmek ve oyun tahtası kurmak için kullanılır.',
+ c:'for satir in range(2):\n    for sutun in range(2):\n        print(satir, sutun)',s:[[1,'Dış döngünün ilk turu.',{satir:'0'}],[2,'İç döngü başlar.',{sutun:'0'}],[3,'İki sayı yan yana yazılır.',{},'0 0'],[2,'İç döngü devam eder. Dıştaki yerinde bekliyor.',{sutun:'1'}],[3,'satir hâlâ 0.',{},'0 1'],[1,'İç döngü bitti, dıştaki bir adım attı.',{satir:'1'}],[2,'İç döngü en baştan başlar!',{sutun:'0'}],[3,'Yazdırılır.',{},'1 0'],[2,'İç döngünün son turu.',{sutun:'1'}],[3,'Toplam 2 çarpı 2, yani 4 kez yazıldı.',{},'1 1']],
+ q:['for a in range(3):\n    for b in range(4):\n        print("*")','Kaç yıldız yazılır?',['12','7','4'],0,'Dışta 3 tur, her turda 4 yıldız: 3 * 4 = 12.']},
+{u:'Algoritma',g:['sayac','enbuyuk','sirala'],n:'Algoritma nedir?',p:'Algoritma, bir problemi çözmek için adım adım izlenen yoldur. En çok kullanılan yöntemlerden biri biriktirmektir: boş bir kutuyla başla, listeyi gez, her seferinde kutuyu güncelle. Sayma, toplama ve en büyüğü bulma hep böyle yapılır. toplam += s, toplam = toplam + s yazmanın kısa yoludur.',
+ c:'toplam = 0\nfor s in [4, 1, 6]:\n    toplam += s\nprint(toplam)',s:[[1,'Kutu boş başlar: 0.',{toplam:'0'}],[2,'Listedeki ilk sayı alınır.',{s:'4'}],[3,'Toplama eklenir: 0 + 4.',{toplam:'4'}],[2,'Sıradaki sayı.',{s:'1'}],[3,'4 + 1.',{toplam:'5'}],[2,'Son sayı.',{s:'6'}],[3,'5 + 6.',{toplam:'11'}],[4,'Döngü bitti, sonuç hazır.',{},'11']],
+ q:['sayac = 0\nfor s in [3, 8, 5, 9]:\n    if s > 4:\n        sayac += 1\nprint(sayac)','Ekranda ne yazar?',['3','4','22'],0,'4’ten büyük olanlar 8, 5 ve 9. Sayaç üç kez arttı.']},
+{u:'Sözlük',g:['sozluk','harfsay','sifre'],n:'Sözlük nedir?',p:'Telefon rehberinde numarayı sırasıyla değil, kişinin adıyla bulursun. Python’daki sözlük de böyledir: her anahtarın bir değeri vardır. Süslü parantezle yazılır, anahtarla değer arasına iki nokta konur. Değeri almak için köşeli parantezin içine anahtarı yazarsın.',
+ c:'ses = {"kedi": "miyav", "inek": "möö"}\nprint(ses["kedi"])\nses["ördek"] = "vak"\nprint(len(ses))',s:[[1,'İki hayvanlı bir sözlük kurulur.',{ses:'{"kedi": "miyav", "inek": "möö"}'}],[2,'"kedi" anahtarının değeri bulunur.',{},'miyav'],[3,'Yeni bir anahtar ve değer eklenir.',{ses:'{"kedi": "miyav", "inek": "möö", "ördek": "vak"}'}],[4,'Artık sözlükte 3 anahtar var.',{},'3']],
+ q:['adet = {"elma": 2}\nadet["elma"] += 3\nprint(adet["elma"])','Ekranda ne yazar?',['5','2','elma'],0,'elma anahtarının değeri 2’ydi, 3 eklenince 5 oldu.']},
+{u:'Özyineleme',g:['faktoriyel','sagel','ozyineleme'],n:'Kendini çağıran fonksiyon',p:'İç içe geçmiş matruşka bebekleri düşün. Bebeği açarsın, içinden daha küçüğü çıkar, onu da aynı şekilde açarsın. En küçüğe gelince durursun. Bir fonksiyon da kendini daha küçük bir işle çağırabilir. Buna özyineleme denir. Nerede duracağını mutlaka söylemelisin.',
+ c:'def geri(n):\n    if n == 0:\n        print("Başla!")\n    else:\n        print(n)\n        geri(n - 1)\n\ngeri(2)',s:[[8,'geri(2) çağrılır.',{n:'2'}],[2,'n 0 mı? Hayır, else kısmına geç.',{}],[5,'n yazdırılır.',{},'2'],[6,'Fonksiyon kendini çağırır, ama bu kez daha küçük bir sayıyla.',{n:'1'}],[5,'1 de 0 değil, yazdırılır.',{},'1'],[6,'Bir kez daha kendini çağırır.',{n:'0'}],[2,'n 0 mı? Evet! Durma yeri burası.',{}],[3,'Artık kendini çağırmaz ve iş biter.',{},'Başla!']],
+ q:['def topla(n):\n    if n == 0:\n        return 0\n    return n + topla(n - 1)\n\nprint(topla(3))','Ekranda ne yazar?',['6','3','0'],0,'3 + 2 + 1 + 0 = 6.']}];
+/* Tek sıra: ders, 3 görev, ders, 3 görev, …, serbest bahçe */
+const L=[];let no=0;U.forEach((u,k)=>{L.push({id:'ders-'+k,les:u,n:u.n,k});u.g.forEach(g=>L.push(Object.assign(T.find(t=>t.id===g),{no:++no,k})))});L.push(Object.assign(T.find(t=>t.free),{k:U.length}));
+const lvl=k=>k<3?'Kolay':k<8?'Orta':k<11?'Zor':k<U.length?'Usta':'Serbest';
+const CM=[['ilerle()','bir kare gider, ilerle(3) üç kare gider'],['sola_don()','sola döner'],['saga_don()','sağa döner'],['ye()','üstünde durduğu elmayı yer'],['elma_var()','burada elma var mı?'],['onu_acik()','önündeki kare boş mu?'],['sag_acik()','sağındaki kare boş mu? sol_acik() de var'],['yuvada()','yuvaya geldi mi?'],['oku()','üstünde durduğu taşı okur'],['boya("mavi")','geçtiği yeri boyar'],['print("...")','konuşur']];
+const COL={mavi:'#2f7fd6',sari:'#ffd43b',kirmizi:'#e5384a',mor:'#8b4fc9',turuncu:'#ff8c2e',pembe:'#ff8fc0',beyaz:'#ffffff',siyah:'#14263a',yesil:'#0f6b3a'};
+const DX=[1,0,-1,0],DY=[0,1,0,-1],N=no;
+const tr=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c');
+
+/* Kayıt: yalnızca bu tarayıcıda */
+let st={done:{},code:{},at:'ders-0',snd:true,fast:false};
+try{const s=JSON.parse(localStorage.getItem('piton-bahcesi'));if(s&&s.done)st={...st,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('piton-bahcesi',JSON.stringify(st))}catch(e){}};
+let cur=Math.max(0,L.findIndex(l=>l.id===st.at)),W,run=0,hintN=0;
+
+/* Dünya */
+function world(l){
+  const g=l.m.map(r=>[...r]),w={wall:new Set,ap:new Set,nest:null,friend:null,d:0,paint:null,acts:[],line:0,eaten:0,out:[],fail:null,nums:[],tile:new Map};
+  if(l.fork){if(Math.random()<.5)g[2][7]='Y';else{g[2][5]='#';g[4][4]='Y'}}
+  if(l.word){w.word=l.word[Math.floor(Math.random()*l.word.length)];const e={e:'x',l:'q',m:'w',a:'z',k:'p'};[...w.word].forEach((c,i)=>w.tile.set(2+i+',2',e[c]))}
+  if(l.maze){for(let y=0;y<5;y++)for(let x=0;x<8;x++)if(x%2||y%2)g[y][x]='#';
+    const seen=new Set(['0,0']),ends=[];const dig=(x,y,n)=>{let kids=0;[0,1,2,3].sort(()=>Math.random()-.5).forEach(d=>{const a=x+DX[d]*2,b=y+DY[d]*2;if(a<0||b<0||a>6||b>4||seen.has(a+','+b))return;seen.add(a+','+b);g[y+DY[d]][x+DX[d]]='.';kids++;dig(a,b,n+1)});if(!kids)ends.push([n,x,y])};
+    dig(0,0,0);ends.sort((a,b)=>b[0]-a[0]);(l.maze==='Y'?ends.slice(0,1):ends).forEach(e=>g[e[2]][e[1]]=l.maze)}
+  if(l.gen){const s=3+Math.floor(Math.random()*5);g[2][s]='Y';if(s<7)g[2][s+1]='#'}
+  const q=[];let fixN=()=>{const a=w.nums,m=Math.max(...a);if(a.at(-1)===m)a[a.length-1]=m>1?m-1:(a[0]=2,1);if(a[0]%2===a[1]%2)a[1]+=a[1]>1?-1:1;const e=a.at(-1);if(e===Math.max(...a))a[1]=e+1+(a[1]%2===(e+1)%2?0:1);w.nk.forEach((k,i)=>w.tile.set(k,a[i]))};g.forEach((r,y)=>r.forEach((c,x)=>{const k=x+','+y;if(c==='#')w.wall.add(k);if(c==='A')w.ap.add(k);if(c==='?')q.push(k);if(c==='Y')w.nest=k;if(c==='T'){w.friend=k;w.wall.add(k)}if(c==='S'||c==='B'){w.x=x;w.y=y;if(c==='B')w.ap.add(k);if(l.s0)w.tile.set(k,l.s0)}if(c==='n'){const v=l.lo?l.lo+Math.floor(Math.random()*(l.hi2-l.lo+1)):1+Math.floor(Math.random()*30);w.nk=[...(w.nk||[]),k];w.nums.push(v);w.tile.set(k,v)}if('abch'.includes(c))w.tile.set(k,c==='h'?'abc'[Math.floor(Math.random()*3)]:c)}));
+  if(w.nk&&w.nk.length>2)fixN();
+  if(q.length){q.sort(()=>Math.random()-.5);q.slice(0,2+Math.floor(Math.random()*Math.min(12,q.length-3))).forEach(k=>w.ap.add(k))}
+  w.ap0=[...w.ap];w.x0=w.x;w.y0=w.y;return w}
+
+/* Çizim */
+const bush=(x,y)=>`<g transform="translate(${x*100},${y*100})"><ellipse cx="52" cy="82" rx="42" ry="11" fill="#0003"/><path d="M12 72Q2 48 24 40Q26 14 52 18Q78 12 80 40Q100 50 88 74Q50 90 12 72Z" fill="var(--bush)"/><path d="M20 54Q22 42 34 42Q36 24 54 27Q68 25 70 38Q50 34 46 50Q30 46 20 54Z" fill="var(--bush2)"/>${(x*3+y*5)%4===0?'<circle cx="64" cy="58" r="7" fill="#fff"/><circle cx="64" cy="58" r="3" fill="#ffd43b"/><circle cx="36" cy="64" r="6" fill="#fff"/><circle cx="36" cy="64" r="2.5" fill="#ffd43b"/>':''}</g>`;
+const apple=k=>{const[x,y]=k.split(',');return`<g data-a="${k}" transform="translate(${x*100},${y*100})"><ellipse cx="50" cy="78" rx="22" ry="6" fill="#0003"/><path d="M50 38C36 26 22 36 24 54C26 72 38 80 50 75C62 80 74 72 76 54C78 36 64 26 50 38Z" fill="#e5283b"/><path d="M50 75C62 80 74 72 76 54C77 44 73 37 67 34C70 54 62 68 44 76Z" fill="#b3152a"/><path d="M33 46Q35 39 42 39" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 40Q50 28 56 22" stroke="#5c3a1c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 30Q66 16 76 24Q68 36 54 30Z" fill="#2f8a45"/></g>`};
+const nest=k=>{const[x,y]=k.split(',');return`<g transform="translate(${x*100},${y*100})"><path d="M6 82Q8 18 50 16Q92 18 94 82Q50 96 6 82Z" fill="#a8703c"/><path d="M60 17Q92 24 94 82Q80 88 66 90Q84 52 60 17Z" fill="#83532a"/><path d="M24 84Q24 40 50 40Q76 40 76 84Q50 91 24 84Z" fill="#3b2413"/><path d="M50 16V-6" stroke="#5c3a1c" stroke-width="5"/><path d="M50 -8L78 1L50 11Z" fill="#e5283b"/></g>`};
+const tile=([k,v])=>{const[x,y]=k.split(',');return`<g transform="translate(${x*100},${y*100})"><path d="M10 56Q8 14 50 12Q92 14 90 56Q92 90 50 90Q8 90 10 56Z" fill="#6f7d8c"/><path d="M10 50Q8 14 50 12Q92 14 90 50Q92 82 50 82Q8 82 10 50Z" fill="#dfe6ec"/><text x="50" y="64" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="46" fill="#14263a">${v}</text></g>`};
+const turtle=k=>{const[x,y]=k.split(',');return`<g transform="translate(${x*100},${y*100})"><ellipse cx="54" cy="82" rx="38" ry="8" fill="#0003"/><circle cx="18" cy="50" r="15" fill="#f0c987"/><circle cx="13" cy="46" r="3.5" fill="#14263a"/><path d="M9 55Q14 60 20 57" stroke="#14263a" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="32" y="68" width="14" height="16" rx="6" fill="#f0c987"/><rect x="68" y="68" width="14" height="16" rx="6" fill="#f0c987"/><path d="M26 72Q28 30 58 30Q90 32 92 72Z" fill="#ff8c2e"/><path d="M58 30Q90 32 92 72H76Q80 46 58 30Z" fill="#d96a12"/><path d="M46 46L60 42L70 52L62 64L46 62Z" fill="#ffc46b"/></g>`};
+let sn;
+function draw(){
+  let h='';for(let y=0;y<5;y++)for(let x=0;x<8;x++)h+=`<rect x="${x*100}" y="${y*100}" width="101" height="101" fill="var(--g${(x+y)%2+1})"/>`;
+  h+='<g id="pt" fill="none" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"></g>'+[...W.tile].map(tile).join('')+(W.nest?nest(W.nest):'')+[...W.wall].filter(k=>k!==W.friend).map(k=>bush(...k.split(',').map(Number))).join('')+(W.friend?turtle(W.friend):'')+W.ap0.map(apple).join('')
+  +'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="b0" stroke="#0003" stroke-width="42" transform="translate(4,9)"/><path id="b1" stroke="#1f4f86" stroke-width="44"/><path id="b2" stroke="#3b82c9" stroke-width="32"/><path id="b3" stroke="#ffd43b" stroke-width="16" stroke-dasharray="1 30"/></g><g id="hd"><path id="tg" d="M36 0H56M56 0L64 -7M56 0L64 7" stroke="#e5283b" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-26 -24Q4 -38 30 -20Q46 0 30 20Q4 38 -26 24Q-34 0 -26 -24Z" fill="#1f4f86"/><path d="M-22 -20Q4 -32 27 -16Q40 0 27 14Q4 26 -22 18Q-28 0 -22 -20Z" fill="#3b82c9"/><circle cx="10" cy="-17" r="10" fill="#fff"/><circle cx="10" cy="17" r="10" fill="#fff"/><circle cx="14" cy="-16" r="5" fill="#14263a"/><circle cx="14" cy="16" r="5" fill="#14263a"/></g>';
+  $('svg').innerHTML=h;
+  sn={h:[[W.x0*100+50-80,W.y0*100+50],[W.x0*100+50,W.y0*100+50]],len:80,a:0};snake()}
+function snake(){
+  let need=sn.len,o=[],i=sn.h.length-1;o.push(sn.h[i]);
+  for(;i>0&&need>0;i--){const[a,b]=[sn.h[i],sn.h[i-1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(!d)continue;const t=Math.min(1,need/d);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);need-=d}
+  const p='M'+o.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');for(const b of['b0','b1','b2','b3'])$(b).setAttribute('d',p);
+  $('hd').setAttribute('transform',`translate(${o[0][0]},${o[0][1]}) rotate(${sn.a})`)}
+function say(t){const e=$('say');e.hidden=!t;if(!t)return;e.textContent=t;const[x,y]=sn.h.at(-1);e.style.left=Math.min(76,Math.max(24,x/8))+'%';if(y<130){e.style.top=(y+45)/5+'%';e.style.transform='translate(-50%,0)'}else{e.style.top=(y-42)/5+'%';e.style.transform=''}}
+
+/* Ses */
+let ac;const beep=(...f)=>{if(!st.snd)return;try{ac=ac||new AudioContext;f.forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=q;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}};
+
+/* Editör */
+const KW=/^(for|in|if|else|elif|while|def|return|not|and|or|True|False|None|import|from|break|continue|pass)$/;
+const paintCode=s=>s.split('\n').map(l=>l.replace(/(#.*)|("[^"]*"?|'[^']*'?)|(\b\d+\b)|([\p{L}_][\p{L}\d_]*)|([^])/gu,(m,c,q,n,w)=>c?`<i class="c">${esc(m)}</i>`:q?`<span class="s">${esc(m)}</span>`:n?`<span class="n">${m}</span>`:w&&KW.test(m)?`<span class="k">${m}</span>`:w&&(FN.has(m)||m==='print'||m==='range')?`<span class="f">${m}</span>`:esc(m)));
+const FN=new Set(['ilerle','sola_don','saga_don','ye','elma_var','onu_acik','sag_acik','sol_acik','oku','yuvada','boya']);
+let mark=[0,''];
+function hl(){$('hl').innerHTML=paintCode($('code').value).map((l,i)=>`<div${mark[0]===i+1?` class="${mark[1]}"`:''}>${l||' '}</div>`).join('')}
+const setMark=(n,c)=>{const o=$('hl').children;if(mark[0]&&o[mark[0]-1])o[mark[0]-1].className='';mark=[n,c];if(n&&o[n-1]){o[n-1].className=c;const e=$('ed'),t=o[n-1].offsetTop;if(t<e.scrollTop)e.scrollTop=t-10;else if(t+40>e.scrollTop+e.clientHeight)e.scrollTop=t+50-e.clientHeight}};
+function changed(){const v=$('code').value.replace(/[“”„]/g,'"').replace(/[‘’]/g,"'").replace(/\t/g,'    ');if(v!==$('code').value){const p=$('code').selectionStart;$('code').value=v;$('code').setSelectionRange(p,p)}mark=[0,''];hl();st.code[L[cur].id]=v;save()}
+function ins(t){const e=$('code');e.setRangeText(t,e.selectionStart,e.selectionEnd,'end');changed()}
+function newline(){const e=$('code'),l=e.value.slice(0,e.selectionStart).split('\n').pop(),i=l.match(/^ */)[0]+(/:\s*$/.test(l)?'    ':'');ins('\n'+i)}
+$('code').addEventListener('input',changed);
+$('code').addEventListener('keydown',e=>{
+  if(e.isComposing)return;const c=$('code');
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();go()}
+  else if(e.key==='Enter'){e.preventDefault();newline()}
+  else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ins('    ')}
+  else if(e.key==='Backspace'&&c.selectionStart===c.selectionEnd){const l=c.value.slice(0,c.selectionStart).split('\n').pop();if(l.length&&l.length%4===0&&!l.trim()){e.preventDefault();c.setRangeText('',c.selectionStart-4,c.selectionStart,'end');changed()}}});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=$('code'),l=c.value.slice(0,c.selectionStart).split('\n').pop();
+  if(b.dataset.back){if(/^ {4,}$/.test(l)){c.setRangeText('',c.selectionStart-4,c.selectionStart,'end');changed()}}
+  else{if(l.trim()){c.selectionStart=c.selectionEnd=c.selectionStart+c.value.slice(c.selectionStart).split('\n')[0].length;newline()}ins(b.dataset.t)}
+  if(matchMedia('(hover:hover)').matches)c.focus()});
+
+/* Python hatalarını çocuk diline çevirme */
+const strip=l=>l.replace(/"[^"]*"|'[^']*'/g,'""').replace(/#.*/,'');
+function lint(src){
+  const ls=src.split('\n');let prev=null,dep=0;
+  for(let i=0;i<ls.length;i++){const l=strip(ls[i]);if(!l.trim())continue;const ind=l.match(/^ */)[0].length,b=l.trim(),was=dep;dep+=(b.match(/[\[{]/g)||[]).length-(b.match(/[\]}]/g)||[]).length;
+    if(was>0||dep>0){if(was<=0)prev={ind,open:false};continue}
+    if(/["']/.test(l.replace(/""/g,'')))return[i+1,'Tırnak açık kalmış. Yazının başına ve sonuna " koy.'];
+    const o=(b.match(/\(/g)||[]).length,c=(b.match(/\)/g)||[]).length;
+    if(o>c)return[i+1,'Parantez açık kalmış. Sonuna ) ekle.'];if(c>o)return[i+1,'Fazladan bir ) var ya da ( eksik.'];
+    if(/^(for|while|if|elif|else|def)\b/.test(b)&&!b.includes(':'))return[i+1,'Bu satırın sonuna iki nokta üst üste koy  :'];
+    if(prev&&prev.open&&ind<=prev.ind)return[i+1,'Bu satır içeride olmalı. Başına 4 boşluk koy (Tab tuşu da olur).'];
+    if(prev&&!prev.open&&ind>prev.ind)return[i+1,'Bu satır fazla içeride. Üstteki satırla aynı hizaya getir.'];
+    if(/^[a-z_]+$/.test(b)&&FN.has(b))return[i+1,`Komutun sonunda parantez olmalı: ${b}()`];
+    if(/^if\b[^=!<>]*[^=!<>]=[^=]/.test(b))return[i+1,'Karşılaştırırken iki tane eşittir kullan  =='];
+    prev={ind,open:/:$/.test(b)}}
+  if(prev&&prev.open)return[ls.findLastIndex(l=>strip(l).trim())+1,'Bu satırın altına, içeride duran en az bir komut yaz.'];}
+const dist=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+/* Motor yalnızca ASCII ad tanıyor: Türkçe harfleri gizlice kodla, hatada geri çevir */
+const enc=t=>t.replace(/[^\x00-\x7f]/g,c=>/\p{L}/u.test(c)?'_u'+c.charCodeAt(0).toString(16).padStart(4,'0'):c),dec=t=>t.replace(/_u([0-9a-f]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16)));
+const names=l=>l.replace(/#.*|\bf("[^"]*"|'[^']*')|"[^"]*"|'[^']*'|[^\x00-\x7f]/g,(m,f)=>f?m.replace(/\{[^}]*\}/g,enc):/^["'#]/.test(m)?m:enc(m));
+function explain(e,src){
+  let ty=e.tp$name||'Error',m='';try{m=String(e.args.v[0].v)}catch(x){m=String(e)}m=dec(m);
+  let ln=0;try{ln=e.traceback[0].lineno}catch(x){}if(!ln)ln=e.lineno||+(m.match(/line (\d+)/)||[])[1]||0;
+  const q=(m.match(/'([^']+)'/)||[])[1]||'';let t='Bu satırda bir şey ters gitti.';
+  if(/Time|Limit/i.test(ty+m)){t='Program hiç bitmedi! Döngün sonsuza kadar dönüyor olabilir.';ln=0}
+  else if(ty==='NameError'){const own=[...src.matchAll(/^\s*(?:def\s+)?([\p{L}_][\p{L}\d_]*)\s*[=(]/gmu)].map(x=>x[1]).filter(x=>x!==q),near=[...FN,'print','range','for','while',...own].filter(x=>x!==q).sort((a,b)=>dist(tr(q),a)-dist(tr(q),b))[0];
+    t=near&&dist(tr(q),near)<=2?`“${q}” diye bir şey bilmiyorum. “${near}” mi demek istedin?`:`“${q}” diye bir şey bilmiyorum. Yazıysa tırnak içine al, değişkense önce ona değer ver.`}
+  else if(/Indentation/.test(ty))t='Satırların hizası karışmış. Aynı bloktaki satırlar aynı hizada durmalı.';
+  else if(/Syntax/.test(ty))t='Python bu satırı okuyamadı. İşaretleri ve kelimeleri kontrol et.';
+  else if(ty==='ZeroDivisionError')t='Bir sayı sıfıra bölünemez.';
+  else if(ty==='IndexError')t='Listede o sırada bir şey yok. Sayma 0’dan başlar!';
+  else if(ty==='KeyError')t='Sözlükte böyle bir anahtar yok. Süslü parantezin içine ekle.';
+  else if(ty==='TypeError')t='Burada türler uyuşmuyor. Yazıyla sayıyı toplamış ya da parantezin içini yanlış doldurmuş olabilirsin.';
+  return{line:ln,t,en:ty+': '+m}}
+
+/* Python'u çalıştır: hareketler önce listelenir, sonra oynatılır */
+function python(src){
+  const w=W,P=Sk.builtin,stop=t=>{w.fail={line:w.line,t};throw new P.RuntimeError('dur')};
+  const act=o=>{if(w.acts.length>1500)stop('Piton çok yoruldu! Döngün sonsuza kadar dönüyor olabilir.');w.acts.push({...o,line:w.line})};
+  const none=P.none.none$,def=(n,f)=>{Sk.builtins[n]=new P.func(f)},free=(x,y)=>x>=0&&y>=0&&x<8&&y<5&&!w.wall.has(x+','+y);
+  const nx=()=>[w.x+DX[w.d],w.y+DY[w.d]],bool=b=>b?P.bool.true$:P.bool.false$;
+  def('_s_',n=>{w.line=Sk.ffi.remapToJs(n);return none});
+  def('ilerle',n=>{const k=n===undefined?1:Sk.ffi.remapToJs(n);if(!Number.isInteger(k)||k<0)stop('ilerle() içine 0 ya da daha büyük bir tam sayı yaz. Örnek: ilerle(3)');
+    for(let i=0;i<k;i++){const[x,y]=nx();if(!free(x,y)){act({t:'b'});stop(w.friend===x+','+y?'Dikkat, kaplumbağaya çarpıyordun! Bir adım önce dur.':x<0||y<0||x>7||y>4?'Bahçenin kenarına geldin, orada yol yok.':'Önünde çalı var, piton oradan geçemez.')}w.x=x;w.y=y;act({t:'m',x,y,c:w.paint})}return none});
+  def('sola_don',()=>{w.d=(w.d+3)%4;act({t:'r',a:-90});return none});def('saga_don',()=>{w.d=(w.d+1)%4;act({t:'r',a:90});return none});
+  def('ye',()=>{const k=w.x+','+w.y;if(!w.ap.has(k))stop('Burada elma yok ki! Elmanın tam üstündeyken ye.');w.ap.delete(k);w.eaten++;act({t:'e',k});return none});
+  def('elma_var',()=>bool(w.ap.has(w.x+','+w.y)));def('onu_acik',()=>bool(free(...nx())));for(const[n,o]of[['sag_acik',1],['sol_acik',3]])def(n,()=>{const d=(w.d+o)%4;return bool(free(w.x+DX[d],w.y+DY[d]))});
+  def('oku',()=>{const v=w.tile.get(w.x+','+w.y);if(v===undefined)stop('Burada okunacak taş yok. Önce bir taşın üstüne git.');return Sk.ffi.remapToPy(v)});
+  def('yuvada',()=>bool(w.nest===w.x+','+w.y));
+  def('boya',c=>{const k=c===undefined?'':tr(String(Sk.ffi.remapToJs(c)));if(k!=='yok'&&!COL[k])stop('Bu rengi bilmiyorum. Şunlardan seç: '+Object.keys(COL).join(', '));w.paint=COL[k]||null;return none});
+  let buf='';
+  Sk.configure({output:t=>{buf+=t;let i;while((i=buf.indexOf('\n'))>=0){const s=buf.slice(0,i);buf=buf.slice(i+1);w.out.push(s);act({t:'p',s})}},read:f=>{if(!Sk.builtinFiles?.files[f])throw'yok: '+f;return Sk.builtinFiles.files[f]},__future__:Sk.python3,execLimit:1500});
+  Sk.execStart=new Date();
+  const code=src.split('\n').map(names).map((l,i,a)=>/[(\[,\\]\s*$/.test(a[i-1]||'')?l:l.replace(/^(\s*)(?=(?:ilerle|sola_don|saga_don|ye|boya|print)\s*\()/,`$1_s_(${i+1});`)).join('\n');
+  return Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true)).then(()=>null,e=>{if(!w.fail)return explain(e,src);try{w.fail.line=e.traceback[0].lineno||w.fail.line}catch(x){}return w.fail})}
+
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const tween=(ms,f)=>new Promise(r=>{if(calm.matches||document.hidden){f(1);return setTimeout(r,ms)}const t0=performance.now(),s=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms));f(k);k<1?requestAnimationFrame(s):r()};requestAnimationFrame(s)});
+async function play(id){
+  const ms=()=>st.fast?110:300;let log='';
+  for(const a of W.acts){if(id!==run)return;setMark(a.line,'on');
+    if(a.t!=='p')say('');
+    if(a.t==='m'){const o=sn.h.at(-1),p=[a.x*100+50,a.y*100+50];sn.h.push([...o]);const q=sn.h.at(-1);let l;if(a.c){l=document.createElementNS('http://www.w3.org/2000/svg','path');l.setAttribute('stroke',a.c);$('pt').append(l)}
+      await tween(ms(),k=>{if(id!==run)return;q[0]=o[0]+(p[0]-o[0])*k;q[1]=o[1]+(p[1]-o[1])*k;if(l)l.setAttribute('d',`M${o}L${q}`);snake()})}
+    else if(a.t==='r'){const s=sn.a;await tween(ms()*.7,k=>{if(id!==run)return;sn.a=s+a.a*k;snake()})}
+    else if(a.t==='e'){document.querySelector(`[data-a="${a.k}"]`)?.remove();beep(520,780);const s=sn.len,g=s<520?55:0;await tween(ms()*.8,k=>{if(id!==run)return;sn.len=s+g*k;snake()})}
+    else if(a.t==='b'){beep(160,110);const o=[...sn.h.at(-1)],r=sn.a*Math.PI/180;await tween(260,k=>{if(id!==run)return;const d=Math.sin(k*Math.PI)*22;sn.h.at(-1)[0]=o[0]+Math.cos(r)*d;sn.h.at(-1)[1]=o[1]+Math.sin(r)*d;snake()})}
+    else{log+=a.s+'\n';$('log').hidden=false;$('log').textContent=log;$('log').scrollTop=1e6;say(a.s);await wait(st.fast?350:900)}}}
+function msg(t,c='',en='',next){const m=$('msg');m.className=c;m.textContent='';const s=document.createElement('span');s.textContent=t;m.append(s);if(en){const e=document.createElement('small');e.textContent=en;m.append(e)}
+  if(next){const b=document.createElement('button');b.textContent=next.t;b.onclick=next.f;m.append(b)}}
+function fresh(){say('');$('log').hidden=true;$('log').textContent='';W=world(L[cur]);draw()}
+async function go(){
+  if($('run').dataset.on){run++;stopUi();fresh();msg('Durdurdun. Kodunu değiştirip yeniden çalıştırabilirsin.');return}
+  const l=L[cur],src=$('code').value,id=++run;setMark(0,'');fresh();
+  const bad=lint(src);if(bad){setMark(bad[0],'err');beep(160);msg(`${bad[0]}. satır: ${bad[1]}`,'bad');return}
+  if(!strip(src.replace(/\n/g,' ')).trim()&&!src.trim()){msg('Önce bir komut yaz ya da alttaki düğmelerden birine bas.');return}
+  $('run').dataset.on=1;$('run').textContent='Durdur';msg('Piton kodunu okuyor…');
+  const err=await python(src);if(id!==run)return;await play(id);if(id!==run)return;
+  stopUi();
+  if(err){setMark(err.line,'err');beep(160);msg((err.line?err.line+'. satır: ':'')+err.t,'bad',err.en);return}
+  setMark(0,'');
+  if(l.free){msg('Kodun bitti. Beğendiysen değiştirip bir daha dene!');return}
+  const at=W.x+','+W.y;
+  if(W.friend){const[fx,fy]=W.friend.split(',').map(Number);if(Math.abs(fx-W.x)+Math.abs(fy-W.y)!==1)return msg('Kaplumbağa seni duyamadı. Tam yanındaki kareye git.');if(l.hi&&!W.out.some(s=>tr(s).includes('merhaba')))return msg('Kaplumbağa “Merhaba” demeni bekliyor.')}
+  if(W.ap.size)return msg(`Hâlâ ${W.ap.size} elma duruyor. Hepsini yemelisin.`);
+  if(W.nest&&W.nest!==at)return msg('Yuvaya varamadın. Kaç adım kaldığını say ve kodunu düzelt.');
+  const plain=src.split('\n').map(strip).join('\n');
+  if(l.ans){const want=[l.ans(W)].flat().map(String),got=W.out.slice(-want.length).map(x=>x.trim());if(want.map(tr).join('\n')!==got.map(tr).join('\n'))return msg(!got.length?'Cevabı print ile söylemelisin.':want.length>1?`En son ${want.length} satırda şunlar yazmalıydı: ${want.join(', ')}. Sen şunları yazdın: ${got.join(', ')}`:`Son söylediğin “${got[0]}”, ama doğru cevap ${want[0]} olmalıydı. Kodunu kontrol et.`)}
+  if(l.need&&!l.need[0].test(plain))return msg(l.need[1]);
+  const ln=plain.split('\n').filter(x=>x.trim()).length;if(l.max&&ln>l.max)return msg(`Çalışıyor! Ama ${ln} satır yazdın. ${l.max} satırda yapabilir misin?`);
+  st.done[l.id]=1;save();nav();beep(523,659,784,1047);
+  const all=L.every(x=>x.free||x.les||st.done[x.id]),nx=L[cur+1];
+  msg(all?'Bütün görevleri bitirdin! Artık Python kodu yazabiliyorsun.':'Başardın! Kodun tam istediğin gibi çalıştı.','ok','',{t:nx.les?'Sonraki ders: '+nx.n:nx.free?'Serbest bahçeye git':'Sonraki görev',f:()=>open(cur+1)})}
+function stopUi(){delete $('run').dataset.on;$('run').textContent='Çalıştır'}
+
+function nav(){const n=L.filter(l=>l.no&&st.done[l.id]).length,k=L[cur].k;$('prog').textContent=`${lvl(k)} bölüm. ${N} görevden ${n} tanesi tamam`;
+  $('nav').innerHTML=[...U.map(u=>u.u),'Serbest bahçe'].map((t,j)=>{const it=L.filter(l=>l.k===j&&l.no);return`<button data-i="${L.findIndex(l=>l.k===j)}" class="${it.length&&it.every(l=>st.done[l.id])?'done':''}" ${j===k?'aria-current="true"':''}>${t}</button>`}).join('');
+  $('sub').hidden=!!L[cur].free;$('sub').innerHTML=L.map((l,i)=>l.k!==k||l.free?'':`<button data-i="${i}" class="${st.done[l.id]?'done':''}" ${i===cur?'aria-current="step"':''}>${l.les?'Ders':'Görev '+l.no}</button>`).join('')}
+/* Ders: kod adım adım izlenir, sonra bir soru */
+let sp=0;
+function lesson(){const d=L[cur].les,bx={};let out='';d.s.slice(0,sp).forEach(x=>{for(const k in x[2])x[2][k]===null?delete bx[k]:bx[k]=x[2][k];if(x[3]!==undefined)out+=x[3]+'\n'});
+  const now=sp?d.s[sp-1]:null;$('lc').innerHTML=paintCode(d.c).map((l,i)=>`<div class="${now&&now[0]===i+1?'on':''}">${l||' '}</div>`).join('');
+  $('ls').textContent=now?now[1]:'Kodu bir oku. Sence ekranda ne yazacak? Sonra adım adım izle.';
+  $('lb').innerHTML=Object.entries(bx).map(([k,v])=>`<div><b>${esc(k)}</b><span class="${now&&now[2][k]?'new':''}">${esc(v)}</span></div>`).join('')||'<p>Şimdilik kutu yok.</p>';
+  $('lo').textContent=out||' ';$('back').disabled=!sp;$('fwd').textContent=!sp?'Başlat':sp<d.s.length?'Sonraki adım':'Baştan izle';$('cnt').textContent=sp?`${sp} / ${d.s.length}`:''}
+$('fwd').onclick=()=>{sp=sp<L[cur].les.s.length?sp+1:0;lesson()};$('back').onclick=()=>{sp--;lesson()};
+$('gorev').onclick=()=>{open(cur+1);scrollTo(0,0)};
+function quiz(){const[c,a,o,ok,why]=L[cur].les.q;$('qc').innerHTML=paintCode(c).join('\n');$('qa').textContent=a;$('qr').textContent='';
+  const s=L[cur].k%o.length,ord=o.map((_,i)=>(i+s)%o.length);
+  $('qo').innerHTML=ord.map(i=>`<button data-o="${i}">${esc(o[i])}</button>`).join('');
+  $('qo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const good=+b.dataset.o===ok;b.className=good?'good':'bad';if(good){$('qr').textContent='Doğru! '+why;beep(523,784);st.done[L[cur].id]=1;save();nav();[...$('qo').children].forEach(x=>x.disabled=x!==b)}else{$('qr').textContent='Olmadı. Kodu satır satır oku ve bir daha dene.';b.disabled=true;beep(160)}}}
+function open(i){
+  run++;stopUi();cur=i;const l=L[i];st.at=l.id;save();nav();hintN=0;const b=$('nav').children[l.k],n=$('nav');n.scrollLeft=b.offsetLeft-n.offsetLeft-n.clientWidth/2+b.offsetWidth/2;
+  for(const x of['play','learn'])$(x).hidden=!!l.les;for(const x of['les','quiz'])$(x).hidden=!l.les;
+  if(l.les){$('name').textContent=l.n;$('text').textContent=l.les.p;sp=0;lesson();quiz();return}
+  $('hint').hidden=true;$('help').textContent='İpucu';$('help').disabled=false;
+  $('name').textContent=l.n;$('text').textContent=l.t;$('lt').textContent=l.lt;$('lp').textContent=l.lp;$('lx').innerHTML=paintCode(l.lx).join('\n');
+  $('code').value=st.code[l.id]??l.c;$('code').selectionStart=$('code').selectionEnd=$('code').value.length;mark=[0,''];hl();
+  /* 1. konu: tıklanır düğme, 2-8. konular ve serbest: yalnızca okunur liste, sonrası: liste yok */
+  $('chips').innerHTML=(l.k<1?l.chips.map(c=>`<button data-t="${esc(c)}">${esc(c)}</button>`).join(''):l.k<8||l.free?`<p>Bunları kendin yazarak kullan:</p>${l.chips.map(c=>`<code>${esc(c)}</code>`).join('')}<hr>`:'')+'<button data-t="    " aria-label="İçeri it, 4 boşluk">→ içeri</button><button data-back="1" aria-label="Dışarı al">← dışarı</button>';
+  fresh();msg('Kodunu yaz, sonra Çalıştır düğmesine bas.');}
+$('cmds').innerHTML=CM.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+for(const x of['nav','sub'])$(x).addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(+b.dataset.i)});
+$('run').onclick=go;
+$('reset').onclick=()=>{delete st.code[L[cur].id];open(cur)};
+$('help').onclick=()=>{const l=L[cur],h=$('hint');h.hidden=false;if(!hintN++){h.textContent=l.h;$('help').textContent='Çözümü göster'}else{h.textContent='Bir çözüm böyle. Kendin yazarak dene:';const p=document.createElement('pre');p.innerHTML=paintCode(l.a).join('\n');h.append(p);$('help').disabled=true}};
+const tog=()=>{$('snd').textContent=st.snd?'Ses açık':'Ses kapalı';$('snd').setAttribute('aria-pressed',st.snd);$('spd').textContent=st.fast?'Hız: hızlı':'Hız: normal';$('spd').setAttribute('aria-pressed',st.fast)};
+$('snd').onclick=()=>{st.snd=!st.snd;save();tog()};$('spd').onclick=()=>{st.fast=!st.fast;save();tog()};
+const boot=d=>{if(d&&d.st&&d.st.done){st={...st,...d.st};cur=Math.max(0,L.findIndex(l=>l.id===st.at))}tog();open(cur);if(self.Sk)$('run').disabled=false;else msg('Python yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.','bad')};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({st}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script></body></html>
